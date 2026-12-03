@@ -2,6 +2,12 @@
 
 TrainHive also runs in a browser (phone or computer), so people can join a community, see trainings and answer "going" without installing anything. The web version is a static website: a folder of files you upload to a hosting service. This guide uses Windows and the free plans of Netlify or Cloudflare Pages.
 
+## TrainHive's address
+
+The domain is **https://train-hive.app** (with a hyphen), registered at Squarespace, with DNS at Cloudflare, hosted on Cloudflare Pages. So: build with `EXPO_PUBLIC_WEB_APP_URL = "https://train-hive.app"`, upload `dist` to the Pages project, add `train-hive.app` under the project's **Custom domains**, and use that address in Supabase (section 5). The examples below use a free `netlify.app` address; replace it with this one.
+
+On Cloudflare Pages, `/privacy.html` is also served as `/privacy`, so reloading the app's own Privacy settings screen (`/privacy`) shows the static Privacy Notice instead. Open TrainHive again from the home page to get back. Cloudflare may also report the `_redirects` rule as a loop and ignore it; it serves the app for unknown addresses by itself as long as there is no `404.html`.
+
 ## What you need first
 
 - The hosted Supabase project from `docs/SUPABASE_SETUP.md` (URL and anon key).
@@ -90,21 +96,23 @@ In the Supabase dashboard: **Authentication > URL Configuration**.
 
 TrainHive signs in anonymously today, so nothing breaks without this, but email or social sign-in added later needs it. Browser requests to Supabase work from any origin by default (CORS is open for the Supabase API), so nothing else is required. The anonymous sign-in must be on and CAPTCHA off, exactly as for the mobile app.
 
-## 6. Optional security headers
+## 6. Security headers
 
-Static hosts let you set headers. Not required, but recommended.
-
-**Netlify**: create `public/_headers` in the project before building:
+`public/_headers` (Netlify and Cloudflare Pages read it) already sets `Referrer-Policy`, `X-Content-Type-Options`, `X-Frame-Options` and asks browsers to re-check `sw.js`. Optionally add a content security policy under `/*`:
 
 ```
-/*
-  Referrer-Policy: no-referrer
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 ```
 
-`style-src 'unsafe-inline'` is needed because the app styles are applied by script. Cloudflare Pages uses the same `_headers` file format. If something stops working after adding the policy, open the browser console (F12): blocked requests are listed there. The page already contains `<meta name="referrer" content="no-referrer">`, so the invitation code in a join link is never sent on to other sites even without headers.
+`style-src 'unsafe-inline'` is needed because the app styles are applied by script. The offline page has inline styles too. If something stops working after adding the policy, open the browser console (F12): blocked requests are listed there. The page already contains `<meta name="referrer" content="no-referrer">`, so the invitation code in a join link is never sent on to other sites even without headers.
+
+## Installable app (PWA)
+
+- **Install:** Chrome, Edge and Samsung Internet show an **Install TrainHive** card (welcome screen and Profile). iPhone and iPad show the steps instead: Safari, Share, Add to Home Screen. The home screen app on iOS may not share the sign-in with Safari: install before joining, or add an email to the account first.
+- **Service worker (`public/sw.js`):** keeps copies of the app's own scripts, fonts and images and shows `offline.html` when a page cannot be loaded. It never stores backend responses. Pages come from the network first, so an upload is picked up on the next load. If you change what the worker caches, bump `CACHE` in the file.
+- **Icons:** `public/icons/`, `public/icon.png` and the favicons are exports of `assets/brand/trainhive-mark.svg`. The Android and iOS app icons are still placeholders.
+- **Not included:** web push notifications, and using the app without a connection.
+- The service worker is registered only in the built app, not under `npx expo start`. The browser pane inside the Claude desktop app cannot register it; use Chrome or Edge to check.
 
 ## 7. Try it on a phone
 

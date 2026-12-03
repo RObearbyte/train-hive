@@ -13,6 +13,7 @@ import { NotificationSettings } from '@/features/notifications/components/Notifi
 import { LegalLinks } from '@/features/legal/components/LegalLinks';
 import { DisplayNameForm } from '@/features/profile/components/DisplayNameForm';
 import { SignOutSection } from '@/features/profile/components/SignOutSection';
+import { InstallAppCard } from '@/features/pwa/components/InstallAppCard';
 import { ScreenHeader } from '@/features/shell/components/ScreenHeader';
 import { formatLongDate, isValidTimeZone } from '@/lib/datetime';
 import { userMessage } from '@/lib/errors';
@@ -145,6 +146,8 @@ export default function ProfileScreen() {
 
         </Card>
       </View>
+
+      <InstallAppCard />
 
       <NotificationSettings />
 

@@ -10,6 +10,7 @@ import { ActiveCommunityProvider } from '@/features/community/hooks/ActiveCommun
 import { SessionProvider } from '@/features/community/hooks/SessionProvider';
 import { useAppGate } from '@/features/community/hooks/useAppGate';
 import { capturePendingJoinFromLocation } from '@/features/onboarding/domain/pendingJoin';
+import { startPwa } from '@/features/pwa/browser';
 import { useDocumentTitle } from '@/features/shell/hooks/useDocumentTitle';
 import { bindQueryLifecycle, queryClient } from '@/lib/queryClient';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -21,6 +22,8 @@ void SplashScreen.preventAutoHideAsync();
 bindQueryLifecycle();
 // Web join link (/join#code=...): take the code out of the address bar before anything else runs.
 capturePendingJoinFromLocation();
+// Web only: offline page, cached app files and the "Install" offer.
+startPwa();
 
 function useNavigationTheme() {
   const { scheme, colors } = useTheme();

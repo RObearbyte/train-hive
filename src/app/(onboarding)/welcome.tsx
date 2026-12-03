@@ -1,7 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { peekAccountDeletedNotice, setAccountDeletedNotice } from '@/features/dataRights/domain/deletedNotice';
@@ -10,6 +10,7 @@ import { FEATURES } from '@/features/legal/constants';
 import { WelcomeLegalLinks } from '@/features/legal/components/WelcomeLegalLinks';
 import { FLOW_ROUTES } from '@/features/onboarding/domain/flowRoutes';
 import { BrandHero } from '@/features/onboarding/components/BrandHero';
+import { InstallAppCard } from '@/features/pwa/components/InstallAppCard';
 import { Banner, Button, Text, useTheme } from '@/ui';
 
 export default function WelcomeScreen() {
@@ -22,7 +23,12 @@ export default function WelcomeScreen() {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    // Scrolls when the choices do not fit (small phones, or with the install card on the web).
+    <ScrollView
+      style={{ flex: 1, backgroundColor: colors.background }}
+      contentContainerStyle={{ flexGrow: 1 }}
+      keyboardShouldPersistTaps="handled"
+    >
       {/* The hero is navy in both themes. */}
       <StatusBar style="light" />
       <BrandHero />
@@ -67,8 +73,9 @@ export default function WelcomeScreen() {
             testID="welcome-sign-in"
           />
         ) : null}
+        <InstallAppCard />
         <WelcomeLegalLinks />
       </SafeAreaView>
-    </View>
+    </ScrollView>
   );
 }

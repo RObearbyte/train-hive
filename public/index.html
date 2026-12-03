@@ -9,7 +9,12 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <!-- Added to the home screen: open like an app (iPhone reads these, Android reads the manifest). -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TrainHive" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <!-- Description, theme-color and the favicon link are added by Expo from app.json (web.description, web.themeColor, web.favicon). -->
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">

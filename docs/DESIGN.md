@@ -96,7 +96,7 @@ Status is always glyph + label + fill style, never color alone. Provisional stat
 
 ## Brand assets
 
-`assets/brand/trainhive-mark.svg` is the source vector for the mark (hexagon holding a pack of three hexagons). The PNG app icons and splash in `assets/images/` are still the Expo placeholders; exporting PNGs from the SVG is left to a design tool.
+`assets/brand/trainhive-mark.svg` is the source vector for the mark (hexagon holding a pack of three hexagons). The web icons (`public/icons/`, `public/icon.png`, both favicons) are exports of it; the native app icons and splash in `assets/images/` are still the Expo placeholders.
 
 ## Not yet verified
 
