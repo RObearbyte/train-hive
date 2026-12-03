@@ -40,7 +40,9 @@ function createTypedClient(): TypedSupabaseClient {
       storageKey: AUTH_STORAGE_KEY,
       persistSession: true,
       autoRefreshToken: true,
-      // No OAuth / magic-link redirects: sessions start anonymous and can be linked to an email with a 6-digit code (features/account).
+      // Google sign-in returns a one-time code (PKCE) that `/auth-callback` exchanges itself (features/account);
+      // nothing is read from other addresses (join links carry their invitation code after `#`).
+      flowType: 'pkce',
       detectSessionInUrl: false,
     },
   });

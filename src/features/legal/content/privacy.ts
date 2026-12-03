@@ -105,6 +105,15 @@ export function buildPrivacyNotice(
                     },
                   ]
                 : []),
+              ...(features.googleSignIn
+                ? [
+                    {
+                      label: 'Google login (optional)',
+                      value:
+                        'Only if you choose Continue with Google: Google gives our authentication provider your email address, your name, the address of your profile picture and an identifier of your Google account. TrainHive uses them only to sign you in; your Google name and picture are not shown to anyone in TrainHive and are not copied into the community data. Google learns that, and when, you sign in to TrainHive and handles that under its own privacy policy. Basis: your consent, which you give by choosing it. The data is kept until you delete your account.',
+                    },
+                  ]
+                : []),
               ...(features.demographics
                 ? [
                     {
@@ -206,6 +215,9 @@ export function buildPrivacyNotice(
                 : 'Supabase: database, authentication and server functions. All TrainHive data is stored there.',
               'Expo (push notification service) and Google Firebase Cloud Messaging: delivery of push messages. They receive your push token and the text of the notification.',
               'The hosting provider of the web version of TrainHive: serves the website files.',
+              ...(features.googleSignIn
+                ? ['Google, only if you choose Continue with Google: confirms who you are when you sign in.']
+                : []),
             ],
           },
           ...(features.eventPosts
@@ -256,6 +268,11 @@ export function buildPrivacyNotice(
               ...(features.accountLinking
                 ? [
                     'Email address (if you added one): kept until you delete your account, which deletes it with the rest. TrainHive has no separate way to remove only the email: to remove it, delete your account.',
+                  ]
+                : []),
+              ...(features.googleSignIn
+                ? [
+                    'Google login data (if you chose Continue with Google): kept until you delete your account, which deletes it with the rest. Deleting your TrainHive account does not delete your Google account; you can also remove TrainHive from the list of connected apps in your Google account.',
                   ]
                 : []),
               ...(features.demographics
@@ -380,6 +397,14 @@ export function buildPrivacyNotice(
               ? 'TrainHive has no passwords. Your account is created on your device when you first enter an invitation code to join a community, and it is anonymous and tied to that device until you add an email address (optional). If you did not add one and you sign out, uninstall the app, clear its data or lose the phone, nobody (including us) can give the account back, and you would join again as a new member with a new invitation. If you added an email, you can sign in again on any device with a 6-digit code we send to it.'
               : 'TrainHive has no email address or password. Your account is created on your device when you first enter an invitation code to join a community, and it is tied to that device. If you sign out, uninstall the app, clear its data or lose the phone, nobody (including us) can give the account back, and you would join again as a new member with a new invitation.',
           },
+          ...(features.googleSignIn
+            ? [
+                {
+                  type: 'paragraph' as const,
+                  text: 'You can also choose Continue with Google, to keep your account or to get back into it on another device. A Google login that is new to TrainHive creates a new, empty account.',
+                },
+              ]
+            : []),
         ],
       },
       {

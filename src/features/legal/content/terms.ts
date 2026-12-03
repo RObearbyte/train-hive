@@ -49,6 +49,9 @@ export function buildTerms(config: LegalConfig, features: LegalFeatures = FEATUR
               ...(features.accountLinking
                 ? ['Add only an email address that is yours, and keep access to it: whoever can read its sign-in codes can sign in to your account.']
                 : []),
+              ...(features.googleSignIn
+                ? ['You can also choose Continue with Google. Use only your own Google login: whoever can use it can sign in to your account.']
+                : []),
             ],
           },
         ],

@@ -30,7 +30,7 @@ export const TERMS_VERSION = '2';
 export const PRIVACY_VERSION = '2';
 
 /** When the bundled texts were last changed (shown in the documents). */
-export const LEGAL_LAST_UPDATED = '2026-11-23';
+export const LEGAL_LAST_UPDATED = '2026-12-04';
 
 /** The combined string the server stores for `terms_privacy`: `terms:<v>|privacy:<v>`. */
 export const BUNDLED_TERMS_PRIVACY_VERSION = `terms:${TERMS_VERSION}|privacy:${PRIVACY_VERSION}`;
@@ -89,6 +89,8 @@ export type LegalFeatures = {
   eventPosts: boolean;
   /** Optional email address on an account (Profile, Secure your account) and sign-in with a 6-digit code. */
   accountLinking: boolean;
+  /** "Continue with Google" to add to or sign in to an account (needs `accountLinking`). */
+  googleSignIn: boolean;
 };
 
 export const FEATURES: LegalFeatures = {
@@ -97,4 +99,5 @@ export const FEATURES: LegalFeatures = {
   workoutLogs: true,
   eventPosts: true,
   accountLinking: true,
+  googleSignIn: true,
 };

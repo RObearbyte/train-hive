@@ -147,6 +147,7 @@ export function classifyAuthError(error: unknown): AuthFailureKind {
       return 'send_failed';
     case 'email_provider_disabled':
     case 'provider_disabled':
+    case 'manual_linking_disabled':
       return 'unavailable';
     case 'signup_disabled':
     case 'otp_disabled':

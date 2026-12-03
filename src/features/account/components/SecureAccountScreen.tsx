@@ -44,7 +44,7 @@ export function SecureAccountScreen() {
           <Banner
             tone="success"
             title={account.email ? `Account secured with ${maskEmail(account.email)}` : 'Account secured with your email'}
-            message="To use this account on another phone, choose I already have an account on the welcome screen and enter the code we email you."
+            message="To use this account on another phone, choose I already have an account on the welcome screen, then Continue with Google or a code by email."
           />
           <Button label="Continue" fullWidth onPress={leave} testID="secure-account-continue" />
         </>

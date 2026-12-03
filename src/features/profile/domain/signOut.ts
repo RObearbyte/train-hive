@@ -24,7 +24,7 @@ export const SIGN_OUT_MESSAGE =
   'You will lose access to this account on this device. TrainHive accounts are anonymous: without a login there is no way to get it back. Your About-you details and your place in the community stay on the server, and nobody can reach them after you sign out. To remove the details first, cancel and use Profile, About you, Clear my About-you data.';
 
 export const SIGN_OUT_MESSAGE_LINKED =
-  'You will be signed out of this account on this device. You can sign in again on this or another device with your email: on the welcome screen choose I already have an account and enter the code we email you. Your community and your details stay on the server.';
+  'You will be signed out of this account on this device. You can sign in again on this or another device with your email: on the welcome screen choose I already have an account, then Continue with Google or a code by email. Your community and your details stay on the server.';
 
 export const SIGN_OUT_CAPTION = 'Signing out removes this account from this device for good.';
 export const SIGN_OUT_CAPTION_LINKED = 'You can sign in again with your email.';

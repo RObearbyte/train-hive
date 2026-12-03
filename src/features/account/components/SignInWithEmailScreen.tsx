@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { WelcomeLegalLinks } from '@/features/legal/components/WelcomeLegalLinks';
+import { FEATURES } from '@/features/legal/constants';
 import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
@@ -13,6 +14,7 @@ import { confirmSignIn, requestSignInCode } from '../api/emailAuth';
 import { SIGN_IN_SENT_NEUTRAL } from '../domain/emailLinking';
 import { useAccountKind } from '../hooks/useAccountKind';
 import { EmailCodeFlow, type EmailCodeActions, type EmailCodeCopy } from './EmailCodeFlow';
+import { GoogleButton } from './GoogleButton';
 
 const SIGN_IN_ACTIONS: EmailCodeActions = {
   request: requestSignInCode,
@@ -79,13 +81,21 @@ export function SignInWithEmailScreen() {
         <>
           <View style={{ gap: spacing.sm }}>
             <Text variant="title" accessibilityRole="header">
-              Sign in with your email
+              Sign in
             </Text>
             <Text color="textMuted">
-              For an account where you added an email in Profile, Secure your account. We email you a 6-digit
-              code. There is no password.
+              For an account you secured in Profile, Secure your account. There is no TrainHive password.
             </Text>
           </View>
+          {FEATURES.googleSignIn ? (
+            <>
+              <GoogleButton intent="sign-in" onDone={() => setSignedIn(true)} testID="sign-in-google" />
+              <Text variant="caption" color="textMuted" align="center">
+                A Google login that is new to TrainHive starts an empty account: join with your invitation code.
+                Or get a code by email:
+              </Text>
+            </>
+          ) : null}
           <EmailCodeFlow
             actions={SIGN_IN_ACTIONS}
             copy={SIGN_IN_COPY}

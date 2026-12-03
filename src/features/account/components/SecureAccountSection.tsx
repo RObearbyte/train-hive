@@ -31,7 +31,7 @@ export function SecureAccountSection() {
                 ? `Account secured with ${maskEmail(account.email)}`
                 : 'Account secured with your email'
             }
-            message="To use this account on another phone or after reinstalling, choose I already have an account on the welcome screen and enter the code we email you."
+            message="To use this account on another phone or after reinstalling, choose I already have an account on the welcome screen, then Continue with Google or a code by email."
           />
           <Text variant="caption" color="textMuted">
             Your email is stored with our sign-in provider. Deleting your account (Profile, Privacy) deletes it too.

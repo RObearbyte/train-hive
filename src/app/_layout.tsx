@@ -85,6 +85,8 @@ function RootNavigator() {
       </Stack.Protected>
       {/* Web join link: open to everyone, it forwards to the right join screen. */}
       <Stack.Screen name="join" />
+      {/* Return address of "Continue with Google": reachable with or without an account. */}
+      <Stack.Screen name="auth-callback" />
       {/* Privacy Notice and Terms of Use: readable without an account, from onboarding or the app. */}
       <Stack.Screen name="legal/[doc]" />
     </Stack>

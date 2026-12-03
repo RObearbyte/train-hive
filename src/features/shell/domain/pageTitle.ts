@@ -30,6 +30,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/attendance-history$/, 'Attendance history'],
   [/^\/privacy$/, 'Privacy'],
   [/^\/secure-account$/, 'Secure your account'],
+  [/^\/auth-callback$/, 'Signing in'],
   [/^\/my-workouts$/, 'My workouts'],
   [/^\/personal-bests$/, 'Personal bests'],
   [/^\/consent$/, 'Before you start'],

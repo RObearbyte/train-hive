@@ -24,6 +24,14 @@ Tick each box in your own copy (outside the repository, with dates).
 - [ ] **Minimize:** keep notification texts neutral (already enforced: no workout data, no emergency contacts). Consider "Enhanced push security" (access token required to send).
 - [ ] **EAS environment variables:** contain the controller details shown in the app (`EXPO_PUBLIC_CONTROLLER_*`). Replace the test placeholders before real members (`docs/GO_LIVE.md` 35b).
 
+## Google sign-in (optional login, added 2026-12-04)
+
+- [ ] **Role:** Google acts as an independent controller for the Google account; confirm this reading with the lawyer.
+- [ ] **Consent screen:** the Google Cloud OAuth consent screen shows the app name, a privacy contact and `https://train-hive.app/privacy.html` and `/terms.html`. Publish it before real members use it.
+- [ ] **Scopes:** only the default sign-in scopes (openid, email, profile).
+- [ ] **Secret:** the OAuth client secret lives only in Supabase (Authentication, Providers, Google).
+- [ ] **Empty accounts:** decide how to clean up accounts created by a Google login that never joins a community.
+
 ## 3. Google Firebase Cloud Messaging — Android push delivery
 
 - [ ] **Account:** the Google account that owns the Firebase project used for FCM. Enable 2FA; keep the number of project members small.

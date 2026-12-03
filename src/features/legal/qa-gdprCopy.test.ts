@@ -28,7 +28,7 @@ describe('texts versus what exists', () => {
   // Q7-7 (fixed, updated for P3): the texts name a data item exactly when its flag is on AND the migrations
   // build it; later phases flip a flag in constants.ts in the same change that ships the feature.
   it('Q7-7: the notice describes About you, workout logs and event discussions (flags on, migrations present) and nothing unbuilt (flags off)', () => {
-    expect(FEATURES).toEqual({ demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true });
+    expect(FEATURES).toEqual({ demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true, googleSignIn: true });
     const items = [
       { flag: FEATURES.demographics, phrase: 'Birth year and gender', column: 'birth_year' },
       { flag: FEATURES.emergencyContact, phrase: 'Emergency contact and T-shirt size', column: 'tshirt_size' },
@@ -147,8 +147,20 @@ describe('texts versus what exists', () => {
     expect(app).not.toMatch(/signInWithOAuth|signInWithPassword|password:/);
   });
 
+  it('Q7-7: the Google login is described exactly when googleSignIn is on, and the migrations never read what Google sends', () => {
+    expect(FEATURES.googleSignIn).toBe(true);
+    expect(privacyText).toContain('Google login (optional)');
+    expect(privacyText).toContain('your name, the address of your profile picture and an identifier of your Google account');
+    expect(privacyText).toContain('not shown to anyone in TrainHive and are not copied into the community data');
+    expect(termsText).toContain('Use only your own Google login');
+    expect(migrations).not.toMatch(/raw_user_meta_data|auth\.identities/);
+    // The app asks Google for nothing beyond the default sign-in scopes.
+    const api = read('src', 'features', 'account', 'api', 'googleAuth.ts');
+    expect(api).not.toMatch(/scopes/);
+  });
+
   it('Q7-7: with accountLinking off the texts do not mention the email at all', () => {
-    const off = { ...FEATURES, accountLinking: false };
+    const off = { ...FEATURES, accountLinking: false, googleSignIn: false };
     const privacyOff = JSON.stringify(buildPrivacyNotice(config as never, off));
     const termsOff = JSON.stringify(buildTerms(config as never, off));
     for (const phrase of ['Email address (optional)', 'sign-in codes', 'Secure your account', 'unless you added an email']) {
@@ -159,7 +171,7 @@ describe('texts versus what exists', () => {
   });
 
   it('Q7-7: with the About-you flags off the texts say nothing about the data (the guard for a flag that is false)', () => {
-    const off = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false };
+    const off = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false, googleSignIn: false };
     const privacyOff = JSON.stringify(buildPrivacyNotice(config as never, off));
     const termsOff = JSON.stringify(buildTerms(config as never, off));
     for (const phrase of ['Birth year and gender', 'Emergency contact', 'Workout logs', 'rounded to the nearest 5', 'event discussions', 'first 200 characters']) {
@@ -169,7 +181,7 @@ describe('texts versus what exists', () => {
   });
 
   it('Q7-7: with every flag on, the notice names each item and the 5-person rule', () => {
-    const all = { demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true };
+    const all = { demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true, googleSignIn: true };
     const text = JSON.stringify(buildPrivacyNotice(config as never, all));
     for (const phrase of ['Birth year and gender', 'Emergency contact and T-shirt size', 'Workout logs', 'rounded to the nearest 5']) {
       expect(text).toContain(phrase);

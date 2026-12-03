@@ -4,7 +4,7 @@ import type { LegalFeatures } from '@/features/legal/constants';
 
 import { parseSecureSeen, secureAccountAvailable, securePromptStorageKey } from './securePrompt';
 
-const OFF: LegalFeatures = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false };
+const OFF: LegalFeatures = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false, googleSignIn: false };
 
 describe('secure-account note', () => {
   it('is per user and made only of characters the secure store accepts', () => {
@@ -20,6 +20,6 @@ describe('secure-account note', () => {
   });
   it('is available only while email linking ships', () => {
     expect(secureAccountAvailable(OFF)).toBe(false);
-    expect(secureAccountAvailable({ ...OFF, accountLinking: true })).toBe(true);
+    expect(secureAccountAvailable({ ...OFF, accountLinking: true, googleSignIn: true })).toBe(true);
   });
 });

@@ -172,8 +172,8 @@ export default function ProfileScreen() {
           {linked ? (
             <>
               <Text>
-                Your account is linked to your email, so you can sign in again on another device with a code we
-                email you.
+                Your account is linked to your email, so you can sign in again on another device with Google or a
+                code we email you.
               </Text>
               <Text color="textMuted">
                 If you lose this phone, install TrainHive, choose I already have an account and your communities
