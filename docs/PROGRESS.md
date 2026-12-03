@@ -243,3 +243,8 @@ Make the web build a first-class way to use TrainHive: responsive desktop layout
 - Verified: typecheck and lint clean; `npx vitest run src` 108 files, 2038/2038; full `npm test` passed except 3 tests of an untracked local file, `supabase/tests/qa-q9.test.ts`, which is not part of the repo. Web build against a local stand-in backend with made-up data, viewed light and dark at 360-375 px and 1280 px.
 - NOT verified: Android or iOS device (needs a new build for icon, splash and a check of fonts and status bar), large text, screen readers, organizer forms in detail, hosted backend.
 
+## 2026-12-04 — Wide web layouts; Google sign-in on the welcome screen
+- Web from 900 px: two-sided welcome screen; lists, forms and settings in a 720 px column. From 1100 px: two columns on Home, Events and event details (docs/DESIGN.md, "Wide web windows"). Android and iOS unchanged.
+- "Continue with Google" is now also on the welcome screen; an account with no community is told to join with an invitation code. Sign-in itself was built earlier and still needs the owner's Google Cloud and Supabase setup (docs/GOOGLE_SIGN_IN_SETUP.md).
+- Verified: typecheck and lint clean; `npx vitest run src` 2041/2041; web build against the local stand-in backend at 1280 px (welcome, Home, Events, event details, Profile) and Home at 360 px.
+- NOT verified: Google sign-in against Google or the hosted project (including the "signed in, no community" message), dark theme of the new wide layouts, widths between 900 and 1100 px, Android or iOS.

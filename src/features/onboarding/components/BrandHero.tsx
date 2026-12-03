@@ -18,7 +18,7 @@ function BrandMark({ size }: { size: number }) {
 }
 
 /** Welcome: the navy brand block with the mark and the motto; the same in light and dark themes. */
-export function BrandHero() {
+export function BrandHero({ beside = false }: { /** Fills the left side of a wide window. */ beside?: boolean }) {
   const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -28,10 +28,10 @@ export function BrandHero() {
         flex: 1,
         minHeight: 360,
         backgroundColor: colors.hero,
-        justifyContent: 'flex-end',
+        justifyContent: beside ? 'center' : 'flex-end',
         paddingTop: insets.top + spacing.xl,
         paddingBottom: spacing.xl,
-        paddingLeft: insets.left + spacing.xl,
+        paddingLeft: insets.left + (beside ? spacing.xxxl : spacing.xl),
         paddingRight: insets.right + spacing.xl,
         gap: spacing.md,
         overflow: 'hidden',

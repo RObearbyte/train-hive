@@ -5,6 +5,11 @@ import {
   dialogLayoutFor,
   layoutFor,
   ONBOARDING_MAX_WIDTH,
+  onboardingWidthFor,
+  READING_MAX_WIDTH,
+  SPLIT_BREAKPOINT,
+  splitsContent,
+  usesReadingWidth,
   SIDEBAR_WIDTH,
   usesWideContent,
   WIDE_BREAKPOINT,
@@ -54,6 +59,34 @@ describe('dialogLayoutFor', () => {
     expect(dialogLayoutFor(599)).toEqual({ centered: false, maxWidth: null });
     expect(dialogLayoutFor(600)).toEqual({ centered: true, maxWidth: 480 });
     expect(dialogLayoutFor(1280, 'panel')).toEqual({ centered: true, maxWidth: 640 });
+  });
+});
+
+describe('column width by screen', () => {
+  it('Home, Events and one event keep the full column; lists and forms read narrower', () => {
+    for (const path of ['/', '/trainings', '/trainings/abc', '/trainings/abc/']) {
+      expect(usesReadingWidth(path), path).toBe(false);
+    }
+    for (const path of ['/profile', '/community', '/members', '/trainings/new', '/trainings/abc/edit', '/announcements/abc']) {
+      expect(usesReadingWidth(path), path).toBe(true);
+    }
+    expect(usesReadingWidth('/statistics')).toBe(false);
+    expect(usesReadingWidth('/trainings/abc/attendance')).toBe(false);
+    expect(layoutFor(1280, false, true).contentMaxWidth).toBe(READING_MAX_WIDTH);
+    expect(layoutFor(375, false, true).contentMaxWidth).toBeNull();
+  });
+
+  it('two columns only when the window leaves room for them', () => {
+    expect(splitsContent(SPLIT_BREAKPOINT - 1)).toBe(false);
+    expect(splitsContent(SPLIT_BREAKPOINT)).toBe(true);
+    expect(splitsContent(0)).toBe(false);
+    expect(splitsContent(Number.NaN)).toBe(false);
+  });
+
+  it('a wide welcome screen uses the whole window; other onboarding screens stay narrow', () => {
+    expect(onboardingWidthFor(layoutFor(1280), '/welcome')).toBe('100%');
+    expect(onboardingWidthFor(layoutFor(1280), '/code')).toBe(ONBOARDING_MAX_WIDTH);
+    expect(onboardingWidthFor(layoutFor(375), '/welcome')).toBeNull();
   });
 });
 

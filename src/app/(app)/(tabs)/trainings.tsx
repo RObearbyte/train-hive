@@ -7,6 +7,7 @@ import { needsAttendance } from '@/features/attendance/domain/sheet';
 import { QuickInvite } from '@/features/invitations/components/QuickInvite';
 import { FAB_CLEARANCE } from '@/features/invitations/domain/quickInvite';
 import { ScreenHeader } from '@/features/shell/components/ScreenHeader';
+import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { TrainingCard } from '@/features/trainings/components/TrainingCard';
 import {
   KIND_FILTER_OPTIONS,
@@ -45,6 +46,8 @@ export default function TrainingsScreen() {
   const router = useRouter();
   const { colors, spacing } = useTheme();
   const now = useNow();
+  // Wide web windows: cards in two columns, the two filters on one line.
+  const split = useSplitLayout();
   const { isOrganizer } = useCurrentMembership();
   const trainings = useCommunityTrainings(now);
   const [section, setSection] = useState<Section>('upcoming');
@@ -56,18 +59,22 @@ export default function TrainingsScreen() {
 
   const header = (
     <View style={{ gap: spacing.lg }}>
-      <SegmentedControl
-        options={SECTIONS}
-        value={section}
-        onChange={setSection}
-        accessibilityLabel="Which events to show"
-      />
-      <SegmentedControl
-        options={KIND_OPTIONS}
-        value={kindFilter}
-        onChange={setKindFilter}
-        accessibilityLabel="Filter by kind of event"
-      />
+      <View style={{ flexDirection: split ? 'row' : 'column', gap: spacing.lg }}>
+        <SegmentedControl
+          options={SECTIONS}
+          value={section}
+          onChange={setSection}
+          accessibilityLabel="Which events to show"
+          style={split ? { flex: 2 } : undefined}
+        />
+        <SegmentedControl
+          options={KIND_OPTIONS}
+          value={kindFilter}
+          onChange={setKindFilter}
+          accessibilityLabel="Filter by kind of event"
+          style={split ? { flex: 3 } : undefined}
+        />
+      </View>
       {/* Showing what is cached while the latest refresh failed. */}
       {trainings.error && hasData ? (
         <Banner
@@ -150,17 +157,23 @@ export default function TrainingsScreen() {
         }
       >
         <FlatList
+          // React Native cannot change the column count of a mounted list.
+          key={split ? 'two' : 'one'}
+          numColumns={split ? 2 : 1}
+          columnWrapperStyle={split ? { gap: spacing.lg, alignItems: 'flex-start' } : undefined}
           data={sessions}
           keyExtractor={(session) => session.id}
           renderItem={({ item }) => (
-            <TrainingCard
-              session={item}
-              myResponse={trainings.myResponse(item.id)}
-              now={now}
-              showRsvp={section === 'upcoming'}
-              needsAttendance={isOrganizer && needsAttendance(item, now)}
-              onPress={() => router.push(`/trainings/${item.id}`)}
-            />
+            <View style={split ? { flex: 1, maxWidth: '50%' } : undefined}>
+              <TrainingCard
+                session={item}
+                myResponse={trainings.myResponse(item.id)}
+                now={now}
+                showRsvp={section === 'upcoming'}
+                needsAttendance={isOrganizer && needsAttendance(item, now)}
+                onPress={() => router.push(`/trainings/${item.id}`)}
+              />
+            </View>
           )}
           ListHeaderComponent={header}
           ListEmptyComponent={empty}

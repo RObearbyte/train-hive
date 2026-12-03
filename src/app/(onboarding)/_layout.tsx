@@ -1,6 +1,7 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 
 import { ContentColumn } from '@/features/shell/components/ContentColumn';
+import { onboardingWidthFor } from '@/features/shell/domain/layout';
 import { useLayout } from '@/features/shell/hooks/useLayout';
 import { OnboardingProvider } from '@/features/onboarding/hooks/OnboardingProvider';
 import { useTheme } from '@/ui';
@@ -10,10 +11,10 @@ export const unstable_settings = { anchor: 'welcome' };
 
 export default function OnboardingLayout() {
   const { colors } = useTheme();
-  const { onboardingMaxWidth } = useLayout();
+  const maxWidth = onboardingWidthFor(useLayout(), usePathname());
   return (
     <OnboardingProvider>
-      <ContentColumn maxWidth={onboardingMaxWidth}>
+      <ContentColumn maxWidth={maxWidth}>
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
         />

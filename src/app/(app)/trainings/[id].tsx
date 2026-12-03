@@ -10,6 +10,8 @@ import {
 } from '@/features/attendance/components/AttendanceEntryPoint';
 import { DiscussionEntry } from '@/features/eventFeed/components/DiscussionEntry';
 import { FEATURES } from '@/features/legal/constants';
+import { Columns } from '@/features/shell/components/Columns';
+import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { WorkoutLogEntry } from '@/features/workoutLogs/components/WorkoutLogEntry';
 import { RsvpControl } from '@/features/rsvp/components/RsvpControl';
 import { KindChip } from '@/features/trainings/components/KindChip';
@@ -143,6 +145,7 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
   const organizer = useOrganizerName(session.id, session.organizer_id);
   const subtypeText = useSubtypeLabel();
   const [mapsFailed, setMapsFailed] = useState(false);
+  const split = useSplitLayout();
 
   const zone = isValidTimeZone(session.timezone) ? session.timezone : 'UTC';
   const status = deriveDisplayStatus(session, now);
@@ -169,7 +172,7 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
     }
   };
 
-  return (
+  const summaryBlock = (
     <>
       <KindChip
         kind={session.event_kind}
@@ -193,89 +196,97 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
       {/* Organizers: record or correct attendance (the server authorizes it again). */}
       {isOrganizer ? <AttendanceEntryPoint session={session} now={now} /> : null}
       <MyAttendanceOutcome session={session} myResponse={myResponse} />
+    </>
+  );
 
-      {/* How many, and am I going? */}
-      <Card style={{ gap: spacing.md }}>
-        <View
-          accessible
-          accessibilityLabel={lines.count}
-          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: spacing.xs }}
-        >
-          <Text variant="numeral">{summary.going}</Text>
-          <Text variant="cardTitle" style={{ paddingBottom: spacing.xs }}>
-            {summary.max === null ? '' : `/ ${summary.max} `}
-            {hasMinimum ? 'confirmed' : 'going'}
-          </Text>
-        </View>
-        {hasMinimum || summary.max !== null ? (
-          <ProgressBar
-            value={summary.going}
-            target={summary.max ?? Math.max(summary.min ?? 0, summary.going)}
-            minimum={summary.min ?? undefined}
-            unit={hasMinimum ? 'confirmed' : 'going'}
-            showText={false}
-          />
-        ) : null}
-        <View style={{ gap: spacing.xxs }}>
-          {lines.need ? <Text color="textMuted">{lines.need}</Text> : null}
-          <Text color="textMuted">
-            {hasMinimum ? `Minimum ${summary.min}` : 'No minimum'}
-            {summary.max === null ? ', no maximum' : `, maximum ${summary.max}`}
-            {lines.spots ? ` (${lines.spots.toLowerCase()})` : ''}
-          </Text>
-        </View>
-        <InfoRow icon="clock">
-          <Text variant="label">
-            {hasMinimum ? 'Answer by' : 'Registration closes'} {deadlineText}
-          </Text>
-        </InfoRow>
-        <Divider />
-        <RsvpControl session={session} myResponse={myResponse} now={now} />
-      </Card>
-
-      {/* Where */}
-      <Card style={{ gap: spacing.lg }}>
-        <InfoRow icon="map-pin">
-          <Text variant="label">{session.location_name}</Text>
-          {session.address ? <Text color="textMuted">{session.address}</Text> : null}
-        </InfoRow>
-        <Button
-          label="Open in maps"
-          variant="secondary"
-          size="sm"
-          icon="external-link"
-          onPress={() => void openMaps()}
+  // How many, and am I going?
+  const answerCard = (
+    <Card style={{ gap: spacing.md }}>
+      <View
+        accessible
+        accessibilityLabel={lines.count}
+        style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: spacing.xs }}
+      >
+        <Text variant="numeral">{summary.going}</Text>
+        <Text variant="cardTitle" style={{ paddingBottom: spacing.xs }}>
+          {summary.max === null ? '' : `/ ${summary.max} `}
+          {hasMinimum ? 'confirmed' : 'going'}
+        </Text>
+      </View>
+      {hasMinimum || summary.max !== null ? (
+        <ProgressBar
+          value={summary.going}
+          target={summary.max ?? Math.max(summary.min ?? 0, summary.going)}
+          minimum={summary.min ?? undefined}
+          unit={hasMinimum ? 'confirmed' : 'going'}
+          showText={false}
         />
-        {mapsFailed ? (
-          <Banner tone="error" message="Could not open a maps app on this device." />
-        ) : null}
+      ) : null}
+      <View style={{ gap: spacing.xxs }}>
+        {lines.need ? <Text color="textMuted">{lines.need}</Text> : null}
+        <Text color="textMuted">
+          {hasMinimum ? `Minimum ${summary.min}` : 'No minimum'}
+          {summary.max === null ? ', no maximum' : `, maximum ${summary.max}`}
+          {lines.spots ? ` (${lines.spots.toLowerCase()})` : ''}
+        </Text>
+      </View>
+      <InfoRow icon="clock">
+        <Text variant="label">
+          {hasMinimum ? 'Answer by' : 'Registration closes'} {deadlineText}
+        </Text>
+      </InfoRow>
+      <Divider />
+      <RsvpControl session={session} myResponse={myResponse} now={now} />
+    </Card>
+  );
 
-        {session.meeting_instructions ? (
-          <InfoRow icon="info">
-            <Text variant="label">Meeting point</Text>
-            <Text>{session.meeting_instructions}</Text>
-          </InfoRow>
-        ) : null}
+  // Where
+  const whereCard = (
+    <Card style={{ gap: spacing.lg }}>
+      <InfoRow icon="map-pin">
+        <Text variant="label">{session.location_name}</Text>
+        {session.address ? <Text color="textMuted">{session.address}</Text> : null}
+      </InfoRow>
+      <Button
+        label="Open in maps"
+        variant="secondary"
+        size="sm"
+        icon="external-link"
+        onPress={() => void openMaps()}
+      />
+      {mapsFailed ? (
+        <Banner tone="error" message="Could not open a maps app on this device." />
+      ) : null}
 
-        {course ? (
-          <InfoRow icon="flag">
-            <Text variant="label">Course</Text>
-            <Text>{course}</Text>
-          </InfoRow>
-        ) : null}
-
-        <InfoRow icon="person">
-          <Text variant="label">Organizer</Text>
-          <Text color="textMuted">
-            {session.organizer_id === null
-              ? 'Former organizer'
-              : organizer.isPending
-                ? 'Loading'
-                : (organizer.data ?? 'Former organizer')}
-          </Text>
+      {session.meeting_instructions ? (
+        <InfoRow icon="info">
+          <Text variant="label">Meeting point</Text>
+          <Text>{session.meeting_instructions}</Text>
         </InfoRow>
-      </Card>
+      ) : null}
 
+      {course ? (
+        <InfoRow icon="flag">
+          <Text variant="label">Course</Text>
+          <Text>{course}</Text>
+        </InfoRow>
+      ) : null}
+
+      <InfoRow icon="person">
+        <Text variant="label">Organizer</Text>
+        <Text color="textMuted">
+          {session.organizer_id === null
+            ? 'Former organizer'
+            : organizer.isPending
+              ? 'Loading'
+              : (organizer.data ?? 'Former organizer')}
+        </Text>
+      </InfoRow>
+    </Card>
+  );
+
+  const reading = (
+    <>
       {session.description ? (
         <View style={{ gap: spacing.sm }}>
           <Text variant="heading">About</Text>
@@ -296,7 +307,11 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
       {FEATURES.workoutLogs ? <WorkoutLogEntry sessionId={session.id} /> : null}
 
       <Participants sessionId={session.id} />
+    </>
+  );
 
+  const organizerBlock = (
+    <>
       {/* Hidden from members; the server authorizes both actions again. */}
       {isOrganizer ? (
         <OrganizerActions
@@ -304,6 +319,37 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
           onEdit={() => router.push(`/trainings/${session.id}/edit`)}
         />
       ) : null}
+    </>
+  );
+
+  // Wide web windows: the answer and the place stay in view beside the text and the people.
+  if (split) {
+    return (
+      <Columns
+        main={
+          <>
+            {summaryBlock}
+            {reading}
+          </>
+        }
+        side={
+          <>
+            {answerCard}
+            {whereCard}
+            {organizerBlock}
+          </>
+        }
+      />
+    );
+  }
+
+  return (
+    <>
+      {summaryBlock}
+      {answerCard}
+      {whereCard}
+      {reading}
+      {organizerBlock}
     </>
   );
 }

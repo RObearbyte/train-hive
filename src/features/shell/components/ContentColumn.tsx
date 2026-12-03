@@ -11,7 +11,7 @@ export function ContentColumn({
   maxWidth,
   children,
 }: {
-  maxWidth: number | null;
+  maxWidth: number | '100%' | null;
   children: ReactNode;
 }) {
   const { colors } = useTheme();

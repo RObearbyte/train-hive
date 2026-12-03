@@ -16,7 +16,9 @@ import { PushPromptCard } from '@/features/notifications/components/PushPromptCa
 import { announcementHref, announcementsListHref } from '@/features/notifications/components/routes';
 import { unreadAnnouncements } from '@/features/notifications/domain/unread';
 import { useActivity } from '@/features/notifications/hooks/useActivity';
+import { Columns } from '@/features/shell/components/Columns';
 import { ScreenHeader } from '@/features/shell/components/ScreenHeader';
+import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { TrainingCard } from '@/features/trainings/components/TrainingCard';
 import { kindLabel } from '@/features/trainings/domain/events';
 import { useCommunityTrainings } from '@/features/trainings/hooks/useTrainings';
@@ -48,6 +50,7 @@ export function HomeScreen() {
   const router = useRouter();
   const { spacing } = useTheme();
   const now = useNow();
+  const split = useSplitLayout();
   const { userId } = useSession();
   const { community, profile, isOrganizer } = useCurrentMembership();
   const trainings = useCommunityTrainings(now);
@@ -114,7 +117,7 @@ export function HomeScreen() {
   const announcementsSection =
     feed.latestAnnouncements.length > 0 ? (
       <View style={{ gap: spacing.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text variant="heading">Latest announcements</Text>
           <Button
             label="See all announcements"
@@ -145,6 +148,36 @@ export function HomeScreen() {
         action={{ label: 'Try again', onPress: activity.refetch }}
       />
     ) : null;
+
+  const later = (
+    <>
+      {feed.comingUp.length > 0 ? (
+        <View style={{ gap: spacing.sm }}>
+          <Text variant="heading">Coming up</Text>
+          {feed.comingUp.map((session) => (
+            <TrainingCard
+              key={session.id}
+              compact
+              session={session}
+              myResponse={trainings.myResponse(session.id)}
+              now={now}
+              onPress={() => router.push(`/trainings/${session.id}`)}
+            />
+          ))}
+        </View>
+      ) : null}
+
+      <View style={{ alignItems: 'flex-start' }}>
+        <Button
+          label="See all events"
+          variant="ghost"
+          size="sm"
+          icon="chevron-right"
+          onPress={() => router.navigate('/trainings' as Href)}
+        />
+      </View>
+    </>
+  );
 
   let events;
   if (trainings.error && !hasEvents) {
@@ -196,34 +229,14 @@ export function HomeScreen() {
           </View>
         ) : null}
 
-        {feed.comingUp.length > 0 ? (
-          <View style={{ gap: spacing.sm }}>
-            <Text variant="heading">Coming up</Text>
-            {feed.comingUp.map((session) => (
-              <TrainingCard
-                key={session.id}
-                compact
-                session={session}
-                myResponse={trainings.myResponse(session.id)}
-                now={now}
-                onPress={() => router.push(`/trainings/${session.id}`)}
-              />
-            ))}
-          </View>
-        ) : null}
-
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button
-            label="See all events"
-            variant="ghost"
-            size="sm"
-            icon="chevron-right"
-            onPress={() => router.navigate('/trainings' as Href)}
-          />
-        </View>
+        {split ? null : later}
       </>
     );
   }
+
+  // Wide web windows: the next event on the left; attendance, later events and announcements beside it.
+  const laterBeside = split && !trainings.isLoading && hasEvents;
+  const aside = split && (laterBeside || attendanceSection !== null || announcementsSection !== null);
 
   return (
     <View style={{ flex: 1 }}>
@@ -266,9 +279,24 @@ export function HomeScreen() {
           />
         ) : null}
         {hasAnswered ? <PushPromptCard /> : null}
-        {attendanceSection}
-        {events}
-        {announcementsSection}
+        {aside ? (
+          <Columns
+            main={events}
+            side={
+              <>
+                {attendanceSection}
+                {laterBeside ? later : null}
+                {announcementsSection}
+              </>
+            }
+          />
+        ) : (
+          <>
+            {attendanceSection}
+            {events}
+            {announcementsSection}
+          </>
+        )}
       </Screen>
       <QuickInvite />
     </View>

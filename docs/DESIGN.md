@@ -101,6 +101,14 @@ Status is always glyph + label + fill style, never color alone. Provisional stat
 
 **Home tab.** Pull-to-refresh `Screen`. Top: the next training as a large Training card followed directly by the `RsvpToggle` (one-tap answer without opening details). Below: "Needs your answer" cards, then upcoming ones as compact cards. Empty: `EmptyState` ("No trainings yet", organizers get a "Create a training" action). Loading: `LoadingState`; failure: `ErrorState` with retry.
 
+## Wide web windows
+
+Web only; Android and iOS keep the phone layout. Rules live in `src/features/shell/domain/layout.ts`.
+
+- From 900 px: sidebar instead of the bottom tabs. Welcome becomes two halves (navy brand block left, choices right).
+- Column width: 1100 px for statistics and the attendance sheet, 960 px for Home, Events and event details, 720 px for lists, forms and settings.
+- From 1100 px (`SPLIT_BREAKPOINT`): Home shows the next event beside attendance, later events and announcements; Events shows cards in two columns with both filters on one line; event details put the answer, the place and organizer actions beside the description, discussion and participants.
+
 ## Brand assets
 
 `assets/brand/trainhive-mark.svg` is the source vector for the mark (hexagon holding a pack of three hexagons). The web icons (`public/icons/`, `public/icon.png`, both favicons) and the native icon, adaptive icon (foreground, background, monochrome) and splash image in `assets/images/` are exports of it. The adaptive foreground keeps the mark inside the Android safe circle.
