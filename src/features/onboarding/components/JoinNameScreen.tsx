@@ -2,13 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { View } from 'react-native';
 
 import { SHARED_NAME_NOTE } from '@/features/communities/domain/communityForm';
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, Text, TextField, useTheme } from '@/ui';
+import { Banner, Button, TextField, Hero } from '@/ui';
 
 import {
   DISPLAY_NAME_MAX,
@@ -30,7 +29,6 @@ import { KeyboardScreen } from './KeyboardScreen';
  */
 export function JoinNameScreen({ flow }: { flow: AddCommunityFlow }) {
   const navigation = useFlowNavigation(flow);
-  const { spacing } = useTheme();
   const onboarding = useOnboarding();
   // Snapshot from when the screen opened: clearing the shared invitation on the
   // way back to the code screen must not trigger the redirect below.
@@ -85,27 +83,20 @@ export function JoinNameScreen({ flow }: { flow: AddCommunityFlow }) {
   const error = redeem.error && redeem.error.code !== 'invalid_display_name' ? redeem.error : null;
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={navigation.back}
-          disabled={busy}
+    <KeyboardScreen
+      hero={
+        <Hero
+          title={`Join ${invitation.communityName}`}
+          subtitle={
+            confirmOnly
+              ? 'You will join with the name you already use.'
+              : 'Pick the name your training partners will see.'
+          }
+          onBack={navigation.back}
+          backDisabled={busy}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">Join {invitation.communityName}</Text>
-        <Text color="textMuted">
-          {confirmOnly
-            ? 'You will join with the name you already use.'
-            : 'Pick the name your training partners will see.'}
-        </Text>
-      </View>
-
+      }
+    >
       {error ? (
         <Banner
           tone={error.code === 'rate_limited' ? 'warning' : 'error'}

@@ -62,7 +62,7 @@ export function TextField({
           {
             minHeight: minTouchTarget + 6,
             borderRadius: radii.md,
-            borderWidth: focused || error ? 2 : 1,
+            borderWidth: focused || error ? 2 : 1.5,
             borderColor,
             paddingHorizontal: spacing.md,
             paddingVertical: spacing.sm,

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { workoutLogHref } from '@/features/notifications/components/routes';
 import { deviceTimeZone, formatShortDate } from '@/lib/datetime';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, Card, Divider, ErrorState, ListItem, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Card, Divider, ErrorState, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import {
   LIFT_RECORDS_HELP,
@@ -62,25 +62,30 @@ export function PersonalBestsScreen() {
           {hasRunningRecords(records.running) ? null : (
             <Text color="textMuted">No running records yet. Log a run or a race with its distance and time.</Text>
           )}
-          <Card style={{ padding: 0, overflow: 'hidden' }}>
-            {running.map((row, index) => {
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+            {running.map((row) => {
               const record = row.record;
               const meta = record ? `${record.event_title}, ${dateText(record.event_starts_at)}` : 'No record yet';
-              const subtitle = row.detail ? `${row.detail} · ${meta}` : meta;
               return (
-                <View key={row.key}>
-                  {index > 0 ? <Divider /> : null}
-                  <ListItem
-                    title={`${row.label}: ${row.value}`}
-                    subtitle={subtitle}
-                    onPress={record ? () => router.push(workoutLogHref(record.session_id)) : undefined}
-                    accessibilityLabel={record ? `${row.spoken}. ${meta}. Opens the log` : row.spoken}
-                    testID={`record-${row.key}`}
-                  />
-                </View>
+                <Card
+                  key={row.key}
+                  onPress={record ? () => router.push(workoutLogHref(record.session_id)) : undefined}
+                  accessibilityLabel={record ? `${row.spoken}. ${meta}. Opens the log` : row.spoken}
+                  testID={`record-${row.key}`}
+                  style={{ flexGrow: 1, flexBasis: 140, gap: spacing.xxs }}
+                >
+                  <Text variant="overline" color="accentText">
+                    {row.label}
+                  </Text>
+                  <Text variant="numeralSm">{row.value}</Text>
+                  {row.detail ? <Text variant="caption">{row.detail}</Text> : null}
+                  <Text variant="caption" color="textMuted">
+                    {meta}
+                  </Text>
+                </Card>
               );
             })}
-          </Card>
+          </View>
           <Text variant="caption" color="textMuted">
             {RUNNING_RECORDS_HELP}
           </Text>
@@ -114,17 +119,13 @@ export function PersonalBestsScreen() {
 
   return (
     <Screen
+      hero={<Hero title="Personal bests" subtitle={RECORDS_PRIVACY_NOTE} onBack={leave} />}
       scroll
       onRefresh={() => {
         query.refetch().catch((error: unknown) => reportError('workoutLogs.recordsRefresh', error));
       }}
       refreshing={query.isRefetching}
     >
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={leave} />
-      </View>
-      <Text variant="title">Personal bests</Text>
-      <Text color="textMuted">{RECORDS_PRIVACY_NOTE}</Text>
       {body}
     </Screen>
   );
@@ -134,14 +135,17 @@ function LiftRecordRow({ row, dateText }: { row: LiftRow; dateText: (iso: string
   const { spacing } = useTheme();
   return (
     <View accessible accessibilityLabel={row.spoken} style={{ gap: spacing.xs }}>
-      <Text variant="label">{row.label}</Text>
+      <Text variant="cardTitle">{row.label}</Text>
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         {row.cells.map((cell) => (
           <View key={cell.reps} style={{ flex: 1, gap: 2 }}>
-            <Text variant="caption" color="textMuted">
+            <Text variant="overline" color="textMuted">
               {cell.label}
             </Text>
-            <Text variant="heading">{cell.value}</Text>
+            <Text variant="numeralSm" style={{ fontSize: 30, lineHeight: 34 }}>
+              {cell.record ? cell.value.replace(/ kg$/, '') : cell.value}
+              {cell.record ? <Text variant="label"> kg</Text> : null}
+            </Text>
             <Text variant="caption" color="textMuted">
               {cell.record ? dateText(cell.record.achieved_at) : ' '}
             </Text>

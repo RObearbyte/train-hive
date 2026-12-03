@@ -39,7 +39,7 @@ export function Avatar({ name, size = 40, style }: AvatarProps) {
         style,
       ]}
     >
-      <Text variant="label" style={{ fontSize: Math.round(size * 0.38), lineHeight: Math.round(size * 0.5) }}>
+      <Text variant="overline" style={{ fontSize: Math.round(size * 0.34), lineHeight: Math.round(size * 0.5), letterSpacing: 0 }}>
         {initialsOf(name)}
       </Text>
     </View>

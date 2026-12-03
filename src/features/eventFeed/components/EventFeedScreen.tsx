@@ -9,7 +9,7 @@ import { deviceTimeZone, formatDateTime, isValidTimeZone } from '@/lib/datetime'
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
 import { useNow } from '@/lib/useNow';
-import { Banner, Button, Card, EmptyState, ErrorState, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Card, EmptyState, ErrorState, LoadingState, Screen, useTheme, Hero } from '@/ui';
 
 import { accumulateNewIds, feedErrorMessage } from '../domain/feed';
 import {
@@ -161,14 +161,7 @@ export function EventFeedScreen({ sessionId }: { sessionId: string }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen scroll onRefresh={refetch} refreshing={feed.isRefetching && !feed.isPending}>
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-        </View>
-        <View style={{ gap: spacing.xxs }}>
-          <Text variant="title">Discussion</Text>
-          {training.data ? <Text color="textMuted">{training.data.title}</Text> : null}
-        </View>
+      <Screen hero={<Hero title="Discussion" subtitle={training.data?.title} onBack={goBack} />} scroll onRefresh={refetch} refreshing={feed.isRefetching && !feed.isPending}>
         {body}
       </Screen>
 

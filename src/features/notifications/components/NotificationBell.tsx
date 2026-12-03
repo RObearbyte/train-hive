@@ -13,7 +13,7 @@ import { useActivity } from '../hooks/useActivity';
  */
 export function NotificationBell() {
   const router = useRouter();
-  const { colors, radii, minTouchTarget } = useTheme();
+  const { fonts, colors, radii, minTouchTarget } = useTheme();
   const { unreadCount } = useActivity();
   const badge = bellBadgeText(unreadCount);
 
@@ -30,33 +30,34 @@ export function NotificationBell() {
         borderRadius: radii.pill,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: pressed ? colors.primarySoft : 'transparent',
+        backgroundColor: colors.accent,
+        opacity: pressed ? 0.85 : 1,
         borderWidth: 2,
         // Visible keyboard focus on the web.
-        borderColor: focused ? colors.primary : 'transparent',
+        borderColor: focused ? colors.onHero : 'transparent',
       })}
     >
-      <Icon name="bell" size={24} color="text" />
+      <Icon name="bell" size={22} color="onAccent" />
       {badge ? (
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
             position: 'absolute',
-            top: 2,
-            right: 2,
+            top: -2,
+            right: -4,
             minWidth: 20,
             height: 20,
             paddingHorizontal: 4,
             borderRadius: radii.pill,
-            backgroundColor: colors.accent,
+            backgroundColor: colors.onHero,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
           <Text
-            color="onAccent"
-            style={{ fontSize: 11, lineHeight: 14, fontWeight: '700' }}
+            color="hero"
+            style={{ fontSize: 11, lineHeight: 14, fontFamily: fonts.textBold }}
           >
             {badge}
           </Text>

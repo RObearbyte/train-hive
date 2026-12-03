@@ -7,7 +7,7 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { formatDateTime, isValidTimeZone } from '@/lib/datetime';
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, EmptyState, ErrorState, Icon, ListItem, LoadingState, Screen, Text, useTheme, type ColorToken, type IconName } from '@/ui';
+import { Banner, EmptyState, ErrorState, Icon, ListItem, LoadingState, Screen, Text, useTheme, type ColorToken, type IconName, Hero } from '@/ui';
 
 import type { MyAttendanceItem } from '../api/attendance';
 import { countByStatus, countsLine, groupByMonth } from '../domain/history';
@@ -27,7 +27,7 @@ const STATUS_STYLE: Record<MyAttendanceItem['status'], { icon: IconName; color: 
  */
 export function AttendanceHistoryScreen() {
   const router = useRouter();
-  const { spacing } = useTheme();
+  const { spacing, radii } = useTheme();
   const { userId } = useSession();
   const { community } = useCurrentMembership();
   const history = useMyAttendance(community?.id ?? null, userId);
@@ -47,16 +47,11 @@ export function AttendanceHistoryScreen() {
     history.refetch().catch((error: unknown) => reportError('attendance.history', error));
   };
 
-  const back = (
-    <View style={{ alignItems: 'flex-start' }}>
-      <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-    </View>
-  );
+  const hero = <Hero title="My attendance" onBack={goBack} />;
 
   if (history.isPending) {
     return (
-      <Screen>
-        {back}
+      <Screen hero={hero}>
         <LoadingState message="Loading your attendance" style={{ flex: 1 }} />
       </Screen>
     );
@@ -64,8 +59,7 @@ export function AttendanceHistoryScreen() {
   if (!items) {
     const error = toAppError(history.error);
     return (
-      <Screen>
-        {back}
+      <Screen hero={hero}>
         <ErrorState
           title="Could not load your attendance"
           message={userMessage(error.code, error.field)}
@@ -77,7 +71,7 @@ export function AttendanceHistoryScreen() {
   }
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} hero={hero}>
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.recordId}
@@ -87,8 +81,6 @@ export function AttendanceHistoryScreen() {
         contentContainerStyle={{ flexGrow: 1, padding: spacing.lg, gap: spacing.xs }}
         ListHeaderComponent={
           <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
-            {back}
-            <Text variant="title">My attendance</Text>
             {history.isError ? (
               <Banner
                 tone="warning"
@@ -124,10 +116,10 @@ export function AttendanceHistoryScreen() {
           return (
             <View
               style={{
-                borderTopLeftRadius: index === 0 ? 12 : 0,
-                borderTopRightRadius: index === 0 ? 12 : 0,
-                borderBottomLeftRadius: index === section.data.length - 1 ? 12 : 0,
-                borderBottomRightRadius: index === section.data.length - 1 ? 12 : 0,
+                borderTopLeftRadius: index === 0 ? radii.lg : 0,
+                borderTopRightRadius: index === 0 ? radii.lg : 0,
+                borderBottomLeftRadius: index === section.data.length - 1 ? radii.lg : 0,
+                borderBottomRightRadius: index === section.data.length - 1 ? radii.lg : 0,
                 overflow: 'hidden',
               }}
             >

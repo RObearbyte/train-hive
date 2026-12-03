@@ -1,9 +1,8 @@
 import { useRouter, type Href } from 'expo-router';
-import { View } from 'react-native';
 
 import { ContentColumn } from '@/features/shell/components/ContentColumn';
 import { useLayout } from '@/features/shell/hooks/useLayout';
-import { Button, EmptyState, Screen } from '@/ui';
+import { EmptyState, Screen, Hero } from '@/ui';
 
 import { legalConfig } from '../config';
 import { parseLegalDocKind } from '../constants';
@@ -30,10 +29,7 @@ export function LegalDocumentScreen({ doc }: { doc: unknown }) {
 
   return (
     <ContentColumn maxWidth={layout.mode === 'wide' ? READING_WIDTH : null}>
-      <Screen scroll>
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-        </View>
+      <Screen hero={<Hero onBack={goBack} />} scroll>
         {kind === null ? (
           <EmptyState title="Document not found" message="Open the Privacy Notice or the Terms of Use from the previous screen." />
         ) : (

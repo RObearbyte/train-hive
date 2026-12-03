@@ -29,14 +29,14 @@ export function ListItem({
   testID,
   style,
 }: ListItemProps) {
-  const { colors, spacing, minTouchTarget } = useTheme();
+  const { colors, spacing, minTouchTarget, fonts } = useTheme();
   const chevron = showChevron ?? (onPress !== undefined && trailing === undefined);
 
   const content = (
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.body}>
-        <Text variant="body" style={styles.title}>
+        <Text variant="body" style={{ fontFamily: fonts.textSemi }}>
           {title}
         </Text>
         {subtitle ? (
@@ -81,5 +81,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   leading: { alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 2 },
-  title: { fontWeight: '600' },
 });

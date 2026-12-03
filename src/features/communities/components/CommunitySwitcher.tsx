@@ -28,11 +28,15 @@ export function CommunityTitle() {
       <View
         accessible
         accessibilityLabel="Loading community name"
-        style={{ height: 32, width: 180, borderRadius: radii.sm, backgroundColor: colors.border }}
+        style={{ height: 20, width: 180, borderRadius: radii.sm, backgroundColor: colors.onHeroMuted, opacity: 0.3 }}
       />
     );
   }
-  if (!canSwitchCommunity(communities)) return <Text variant="title">{name}</Text>;
+  if (!canSwitchCommunity(communities)) return (
+      <Text variant="overline" color="onHeroMuted">
+        {name}
+      </Text>
+    );
 
   return (
     <>
@@ -49,11 +53,11 @@ export function CommunityTitle() {
           opacity: pressed ? 0.7 : 1,
         })}
       >
-        <Text variant="title" style={{ flexShrink: 1 }} numberOfLines={2}>
+        <Text variant="overline" color="onHeroMuted" style={{ flexShrink: 1 }} numberOfLines={2}>
           {name}
         </Text>
         <View style={{ transform: [{ rotate: '90deg' }] }}>
-          <Icon name="chevron-right" size={22} color="textMuted" />
+          <Icon name="chevron-right" size={18} color="onHeroMuted" />
         </View>
       </Pressable>
       <CommunitySwitcherSheet visible={open} onClose={() => setOpen(false)} />

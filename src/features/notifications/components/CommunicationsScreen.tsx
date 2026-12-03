@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
+import { ScreenHeader } from '@/features/shell/components/ScreenHeader';
 import type { AppNotification } from '@/lib/database.types';
 import { isValidTimeZone } from '@/lib/datetime';
 import { userMessage } from '@/lib/errors';
@@ -244,12 +245,12 @@ export function CommunicationsScreen() {
 
   return (
     <Screen
+      hero={<ScreenHeader title="Communications" showBell={false} />}
       scroll
       edges={['top', 'left', 'right']}
       onRefresh={refresh}
       refreshing={activity.isRefetching}
     >
-      <Text variant="title" accessibilityRole="header">Communications</Text>
       <PushPromptCard />
       <SegmentedControl
         accessibilityLabel="Communications sections"

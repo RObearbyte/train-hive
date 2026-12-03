@@ -16,16 +16,7 @@ import type { EventKind, TrainingInput, TrainingSession } from '@/lib/database.t
 import { zoneCityName } from '@/lib/datetime';
 import { userMessage, type AppError } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
-import {
-  Banner,
-  Button,
-  Divider,
-  Screen,
-  Text,
-  TextField,
-  useTheme,
-  type TextFieldProps,
-} from '@/ui';
+import { Banner, Button, Divider, Screen, Text, TextField, useTheme, type TextFieldProps, Hero } from '@/ui';
 
 import { isTraining, kindInfo } from '../domain/events';
 import {
@@ -241,17 +232,12 @@ function TrainingFormView({
     >
       {/* iOS swipe-back would skip the unsaved-changes question. */}
       <Stack.Screen options={{ gestureEnabled: !isDirty }} />
-      <Screen padded={false}>
+      <Screen padded={false} hero={<Hero title={heading} onBack={leave} />}>
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ alignItems: 'flex-start' }}>
-            <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={leave} />
-          </View>
-          <Text variant="title">{heading}</Text>
-
           {session?.status === 'confirmed' && training ? (
             <Banner
               tone="info"

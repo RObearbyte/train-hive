@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { DeleteAccountFlow } from '@/features/dataRights/components/DeleteAccountFlow';
 import { DownloadMyData } from '@/features/dataRights/components/DownloadMyData';
 import { userMessage } from '@/lib/errors';
-import { Banner, Button, Card, Screen, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { MINIMUM_AGE } from '../constants';
 import { canContinue } from '../domain/consentState';
@@ -33,14 +33,11 @@ export function TermsUpdateScreen() {
   const ready = canContinue({ acceptedTerms, confirmedAge });
 
   return (
-    <Screen scroll>
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">We updated our terms and privacy notice</Text>
-        <Text color="textMuted">
-          To keep using TrainHive we need you to read the current Terms of Use and Privacy Notice and
-          confirm your age. Nothing else changes: your communities and history stay as they are.
-        </Text>
-      </View>
+    <Screen hero={<Hero title="We updated our terms and privacy notice" />} scroll>
+      <Text color="textMuted">
+        To keep using TrainHive we need you to read the current Terms of Use and Privacy Notice and
+        confirm your age. Nothing else changes: your communities and history stay as they are.
+      </Text>
 
       <LegalLinks />
 

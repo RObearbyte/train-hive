@@ -6,7 +6,7 @@ import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen'
 import { FLOW_ROUTES } from '@/features/onboarding/domain/flowRoutes';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, ErrorState, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Button, ErrorState, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { MINIMUM_AGE } from '../constants';
 import {
@@ -64,25 +64,13 @@ export function BeforeYouStartScreen({ next }: { next: unknown }) {
   };
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={goBack}
-          disabled={accept.isPending}
-        />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">Before you start</Text>
-        <Text color="textMuted">
-          TrainHive keeps your name, your answers to trainings and your attendance so your community
-          can plan together. Please read how it works, then confirm two things.
-        </Text>
-      </View>
+    <KeyboardScreen
+      hero={<Hero title="Before you start" onBack={goBack} backDisabled={accept.isPending} />}
+    >
+      <Text color="textMuted">
+        TrainHive keeps your name, your answers to trainings and your attendance so your community
+        can plan together. Please read how it works, then confirm two things.
+      </Text>
 
       <LegalLinks />
 

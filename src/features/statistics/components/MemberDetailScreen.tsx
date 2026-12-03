@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, EmptyState, ErrorState, Screen, Text, useTheme } from '@/ui';
+import { Banner, EmptyState, ErrorState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { windowPhrase } from '../domain/windows';
 import {
@@ -92,18 +92,12 @@ export function MemberDetailScreen() {
   }
 
   return (
-    <Screen scroll onRefresh={refetch} refreshing={stats.isRefetching && !stats.isPending}>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-      </View>
-      <View style={{ gap: spacing.xs }}>
-        <Text variant="title">{name}</Text>
-        {isOrganizer ? (
-          <Text variant="caption" color="textMuted">
-            Organizer view of this member&apos;s participation for {windowPhrase(window)}.
-          </Text>
-        ) : null}
-      </View>
+    <Screen hero={<Hero title={name} onBack={goBack} />} scroll onRefresh={refetch} refreshing={stats.isRefetching && !stats.isPending}>
+      {isOrganizer ? (
+        <Text variant="caption" color="textMuted">
+          Organizer view of this member&apos;s participation for {windowPhrase(window)}.
+        </Text>
+      ) : null}
       <WindowFilter />
       {body}
     </Screen>

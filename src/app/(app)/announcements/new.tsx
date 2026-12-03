@@ -1,5 +1,4 @@
 import { Redirect, useRouter } from 'expo-router';
-import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { announcementsListHref } from '@/features/notifications/components/routes';
@@ -7,7 +6,7 @@ import { CreateAnnouncementForm } from '@/features/notifications/components/Anno
 import { isValidTimeZone } from '@/lib/datetime';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Button, ErrorState, LoadingState, Screen } from '@/ui';
+import { ErrorState, LoadingState, Screen, Hero } from '@/ui';
 
 export default function NewAnnouncementScreen() {
   const router = useRouter();
@@ -56,10 +55,7 @@ export default function NewAnnouncementScreen() {
   }
 
   return (
-    <Screen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-      </View>
+    <Screen hero={<Hero title="New announcement" onBack={goBack} />}>
       {body}
     </Screen>
   );

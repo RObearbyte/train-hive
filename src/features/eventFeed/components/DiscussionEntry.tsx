@@ -19,7 +19,7 @@ export function DiscussionEntry({ sessionId, communityId }: { sessionId: string;
   const subtitle = unread.isError ? undefined : discussionSubtitle(row);
 
   return (
-    <Card>
+    <Card accent>
       <ListItem
         title={title}
         subtitle={subtitle}

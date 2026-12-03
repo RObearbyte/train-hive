@@ -6,18 +6,7 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { isValidTimeZone } from '@/lib/datetime';
 import { userMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
-import {
-  Banner,
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  Screen,
-  Text,
-  useTheme,
-} from '@/ui';
+import { Banner, Button, Card, Divider, EmptyState, ErrorState, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { unreadAnnouncements } from '../domain/unread';
 import { useActivity, useManagedAnnouncements } from '../hooks/useActivity';
@@ -109,19 +98,12 @@ export function AnnouncementsScreen() {
   }
 
   return (
-    <Screen
+    <Screen hero={<Hero onBack={back} title="Announcements" />}
       scroll
       edges={['top', 'left', 'right']}
       onRefresh={refresh}
       refreshing={activity.isRefetching}
     >
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={back} />
-      </View>
-      <Text variant="title" accessibilityRole="header">
-        Announcements
-      </Text>
-
       {isOrganizer ? (
         <Button
           label="New announcement"

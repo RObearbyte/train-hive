@@ -1,4 +1,8 @@
 export * from './theme';
+export { useAppFonts } from './fonts';
+export { Hero, type HeroProps } from './components/Hero';
+export { Tag, type TagProps } from './components/Tag';
+export { StatTile, type StatTileProps } from './components/StatTile';
 
 export { Avatar, initialsOf, type AvatarProps } from './components/Avatar';
 export { Banner, type BannerProps, type BannerTone } from './components/Banner';

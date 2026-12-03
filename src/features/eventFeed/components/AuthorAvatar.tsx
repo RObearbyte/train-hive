@@ -30,7 +30,7 @@ export function AuthorAvatar({ name, anonymous, size = 32 }: Props) {
         },
       ]}
     >
-      <Text variant="label" style={{ fontSize: Math.round(size * 0.38), lineHeight: Math.round(size * 0.5) }}>
+      <Text variant="overline" style={{ fontSize: Math.round(size * 0.34), lineHeight: Math.round(size * 0.5), letterSpacing: 0 }}>
         {aliasInitials(name)}
       </Text>
     </View>

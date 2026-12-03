@@ -17,7 +17,7 @@ export interface StatusBadgeProps {
  * Provisional states are outlined (dashed for "minimum reached"); settled states are filled or tinted.
  */
 export function StatusBadge({ status, size = 'md', label, style }: StatusBadgeProps) {
-  const { status: statusColors, radii, spacing } = useTheme();
+  const { status: statusColors, radii, spacing, fonts } = useTheme();
   const meta = statusMeta[status];
   const c = statusColors[status];
   const text = label ?? meta.label;
@@ -34,7 +34,7 @@ export function StatusBadge({ status, size = 'md', label, style }: StatusBadgePr
           borderColor: c.border,
           borderStyle: meta.dashed ? 'dashed' : 'solid',
           borderWidth: meta.visual === 'filled' ? 0 : 1.5,
-          borderRadius: radii.pill,
+          borderRadius: radii.sm,
           paddingHorizontal: size === 'sm' ? spacing.sm : spacing.md,
           paddingVertical: size === 'sm' ? spacing.xxs + 1 : spacing.xs + 1,
         },
@@ -42,7 +42,7 @@ export function StatusBadge({ status, size = 'md', label, style }: StatusBadgePr
       ]}
     >
       <Icon name={meta.icon} size={size === 'sm' ? 14 : 16} color={c.fg} />
-      <Text variant={size === 'sm' ? 'caption' : 'label'} style={{ color: c.fg, fontWeight: '700' }}>
+      <Text variant={size === 'sm' ? 'caption' : 'label'} style={{ color: c.fg, fontFamily: fonts.textBold }}>
         {text}
       </Text>
     </View>

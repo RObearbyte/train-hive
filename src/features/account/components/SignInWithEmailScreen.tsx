@@ -1,6 +1,5 @@
 import { useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { WelcomeLegalLinks } from '@/features/legal/components/WelcomeLegalLinks';
@@ -8,7 +7,7 @@ import { FEATURES } from '@/features/legal/constants';
 import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Button, ErrorState, LoadingState, Text, useTheme } from '@/ui';
+import { ErrorState, LoadingState, Text, Hero } from '@/ui';
 
 import { confirmSignIn, requestSignInCode } from '../api/emailAuth';
 import { SIGN_IN_SENT_NEUTRAL } from '../domain/emailLinking';
@@ -40,7 +39,6 @@ const SIGN_IN_COPY: EmailCodeCopy = {
  */
 export function SignInWithEmailScreen() {
   const router = useRouter();
-  const { spacing } = useTheme();
   const account = useAccountKind();
   const membership = useCurrentMembership();
   const [signedIn, setSignedIn] = useState(false);
@@ -56,18 +54,16 @@ export function SignInWithEmailScreen() {
   };
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={() => router.back()}
-          disabled={signedIn}
+    <KeyboardScreen
+      hero={
+        <Hero
+          title="Sign in"
+          subtitle="For an account you secured in Profile, Secure your account. There is no TrainHive password."
+          onBack={() => router.back()}
+          backDisabled={signedIn}
         />
-      </View>
-
+      }
+    >
       {signedIn ? (
         membership.state === 'error' && membership.error ? (
           <ErrorState
@@ -79,14 +75,6 @@ export function SignInWithEmailScreen() {
         )
       ) : (
         <>
-          <View style={{ gap: spacing.sm }}>
-            <Text variant="title" accessibilityRole="header">
-              Sign in
-            </Text>
-            <Text color="textMuted">
-              For an account you secured in Profile, Secure your account. There is no TrainHive password.
-            </Text>
-          </View>
           {FEATURES.googleSignIn ? (
             <>
               <GoogleButton intent="sign-in" onDone={() => setSignedIn(true)} testID="sign-in-google" />

@@ -50,7 +50,7 @@ export function BarChart({
   accessibilitySummary,
   plotHeight = 120,
 }: BarChartProps) {
-  const { colors, spacing, radii } = useTheme();
+  const { fonts, colors, spacing, radii } = useTheme();
   const [width, setWidth] = useState(0);
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
@@ -71,7 +71,7 @@ export function BarChart({
             key={bar.index}
             style={{ width: colWidth, height: areaHeight, justifyContent: 'flex-end', alignItems: 'center' }}
           >
-            <Text variant="caption" color={bar.empty ? 'textMuted' : 'text'} style={{ fontWeight: '700' }}>
+            <Text variant="caption" color={bar.empty ? 'textMuted' : 'text'} style={{ fontFamily: fonts.textBold }}>
               {valueLabels[bar.index] ?? DASH}
             </Text>
             <View

@@ -235,3 +235,11 @@ Make the web build a first-class way to use TrainHive: responsive desktop layout
 - Owner request. Google login through Supabase Auth (PKCE): add it to the current account (Profile / one-time "Secure your account" page, `linkIdentity`) or sign in with it (sign-in screen, `signInWithOAuth`). Return route `/auth-callback` (`trainhive://auth-callback` on Android); phones hash the PKCE challenge with `expo-crypto`. Flag `FEATURES.googleSignIn`.
 - Privacy notice, terms, record of processing (A13) and processors checklist updated; legal version stays 2, last updated 2026-12-04.
 - **Needs owner setup before shipping:** `docs/GOOGLE_SIGN_IN_SETUP.md`. NOT verified against Google or hosted Supabase, and not on a device. Email OTP flow now runs under the PKCE client setting: re-check it in the test session.
+
+## 2026-12-04 — New design: "Bold athletic"
+- Owner chose and approved look B (reference: Strava); drawn in Penpot and applied to the app. `docs/DESIGN.md` and `docs/DESIGN_UPLIFT.md` updated.
+- Barlow / Barlow Condensed bundled (new packages `@expo-google-fonts/barlow`, `@expo-google-fonts/barlow-condensed`), new palette and type scale, new `Hero`, `Tag`, `StatTile`; every screen has the navy header. Home shows the 30-day attendance numbers and the initials of people going; event details put the RSVP card above the location; statistics lead with the attendance rate; personal bests are tiles.
+- Native icon, adaptive icon and splash now come from the brand mark (GO_LIVE item 19); the unused Expo `assets/expo.icon` is removed.
+- Verified: typecheck and lint clean; `npx vitest run src` 108 files, 2038/2038; full `npm test` passed except 3 tests of an untracked local file, `supabase/tests/qa-q9.test.ts`, which is not part of the repo. Web build against a local stand-in backend with made-up data, viewed light and dark at 360-375 px and 1280 px.
+- NOT verified: Android or iOS device (needs a new build for icon, splash and a check of fonts and status bar), large text, screen readers, organizer forms in detail, hosted backend.
+

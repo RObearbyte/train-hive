@@ -1,12 +1,11 @@
 import { Redirect, useRouter, type Href } from 'expo-router';
-import { View } from 'react-native';
 
 import { EmergencyListSection } from '@/features/aboutYou/components/EmergencyListSection';
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { FEATURES } from '@/features/legal/constants';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Button, ErrorState, LoadingState, Screen, Text } from '@/ui';
+import { ErrorState, Hero, LoadingState, Screen, Text } from '@/ui';
 
 import { useRoster } from '../hooks/useMembers';
 import { MemberDirectory } from './MemberDirectory';
@@ -27,21 +26,11 @@ export function MembersScreen() {
   // Organizers only; members see the list on the Community tab and the server refuses them here anyway.
   if (community && !isOrganizer) return <Redirect href={'/community' as Href} />;
 
-  const header = (
-    <>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={() => goBack(router)} />
-      </View>
-      <Text variant="title" accessibilityRole="header">
-        Members
-      </Text>
-    </>
-  );
+  const hero = <Hero title="Members" onBack={() => goBack(router)} />;
 
   if (!community) {
     return (
-      <Screen>
-        {header}
+      <Screen hero={hero}>
         {current.error ? (
           <ErrorState
             message={userMessage(current.error.code, current.error.field)}
@@ -59,13 +48,13 @@ export function MembersScreen() {
 
   return (
     <Screen
+      hero={hero}
       scroll
       onRefresh={() => {
         roster.refetch().catch((error: unknown) => reportError('members.refresh', error));
       }}
       refreshing={roster.isRefetching}
     >
-      {header}
       <Text color="textMuted">{`Everyone in ${community.name}. Tap a person to see what they shared with organizers, change their role or remove them.`}</Text>
       {/* Keyed by community so a switch never shows one community's people under another's name. */}
       <MemberDirectory

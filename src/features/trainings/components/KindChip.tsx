@@ -13,7 +13,7 @@ export interface KindChipProps {
 
 /** Kind of an event: glyph + words, never colour alone. */
 export function KindChip({ kind, subtypeText }: KindChipProps) {
-  const { colors, radii, spacing } = useTheme();
+  const { fonts, colors, radii, spacing } = useTheme();
   const info = kindInfo(kind);
   const text = subtypeText ? `${info.label} · ${subtypeText}` : info.label;
   return (
@@ -33,7 +33,7 @@ export function KindChip({ kind, subtypeText }: KindChipProps) {
       }}
     >
       <Icon name={info.icon} size={14} color="onPrimarySoft" />
-      <Text variant="caption" color="onPrimarySoft" style={{ fontWeight: '700' }}>
+      <Text variant="caption" color="onPrimarySoft" style={{ fontFamily: fonts.textBold }}>
         {text}
       </Text>
     </View>

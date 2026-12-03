@@ -4,12 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { badgeText } from '@/features/notifications/domain/unread';
 import { useActivity } from '@/features/notifications/hooks/useActivity';
-import { Icon, Text, useTheme } from '@/ui';
+import { HexMotif, Icon, Text, useTheme } from '@/ui';
 
 import { activeNavKey, NAV_ITEMS, type NavItem } from '../domain/navItems';
 
 function SidebarLink({ item, active, badge }: { item: NavItem; active: boolean; badge?: string | null }) {
-  const { colors, radii, spacing } = useTheme();
+  const { fonts, colors, radii, spacing } = useTheme();
   const router = useRouter();
   return (
       <Pressable
@@ -40,7 +40,7 @@ function SidebarLink({ item, active, badge }: { item: NavItem; active: boolean; 
             accessibilityElementsHidden
             style={{ minWidth: 20, height: 20, paddingHorizontal: 4, borderRadius: radii.pill, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text color="onAccent" style={{ fontSize: 11, lineHeight: 14, fontWeight: '700' }}>
+            <Text color="onAccent" style={{ fontSize: 11, lineHeight: 14, fontFamily: fonts.textBold }}>
               {badge}
             </Text>
           </View>
@@ -51,7 +51,7 @@ function SidebarLink({ item, active, badge }: { item: NavItem; active: boolean; 
 
 /** Left navigation for wide screens; replaces the bottom tab bar. Shown on every signed-in screen. */
 export function WebSidebar({ width }: { width: number }) {
-  const { colors, spacing } = useTheme();
+  const { colors, radii, spacing } = useTheme();
   const active = activeNavKey(usePathname());
   const unread = badgeText(useActivity().unreadCount);
 
@@ -61,9 +61,21 @@ export function WebSidebar({ width }: { width: number }) {
       style={{ width, backgroundColor: colors.surface, borderRightWidth: 1, borderRightColor: colors.border }}
     >
       <View accessibilityRole="navigation" aria-label="Main" style={{ padding: spacing.md, gap: spacing.xs }}>
-        <Text variant="heading" style={{ paddingHorizontal: spacing.md, paddingVertical: spacing.md }}>
-          TrainHive
-        </Text>
+        <View
+          style={{
+            backgroundColor: colors.hero,
+            borderRadius: radii.lg,
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.lg,
+            marginBottom: spacing.sm,
+            overflow: 'hidden',
+          }}
+        >
+          <HexMotif color="heroAccent" opacity={0.55} cell={16} />
+          <Text variant="heading" color="onHero">
+            TrainHive
+          </Text>
+        </View>
         {NAV_ITEMS.map((item) => (
           <SidebarLink
             key={item.key}

@@ -15,6 +15,7 @@ import { reportError } from '@/lib/logger';
 import { Banner, ErrorState, LoadingState, Screen, SegmentedControl, Text, useTheme } from '@/ui';
 
 import { statisticsKeys } from '../api/keys';
+import { formatPercent, ofCount, smallSampleLabel } from '../domain/format';
 import { windowPhrase } from '../domain/windows';
 import { useMyAttendanceHistory, useMyStatistics, useStatsWindow } from '../hooks/useStatistics';
 import { CommunityOverview } from './CommunityOverview';
@@ -63,10 +64,32 @@ function MyParticipation({
           }}
         />
       ) : null}
-      <MemberStatsView stats={stats.data} />
+      <MemberStatsView stats={stats.data} rateShownAbove />
       <HistorySection history={history} />
       {FEATURES.workoutLogs ? <MyWorkoutStatsCard communityId={communityId} /> : null}
       {FEATURES.workoutLogs ? <PersonalBestsCard /> : null}
+    </View>
+  );
+}
+
+/** The headline number on the navy top: my attendance rate for the chosen period. */
+function RateHeadline({ communityId, window }: { communityId: string | null; window: StatisticsWindow }) {
+  // The same query as the cards below, so it costs no extra request.
+  const { data } = useMyStatistics(communityId, window);
+  if (!data || data.eligible === 0) return null;
+  const sample = smallSampleLabel(data.eligible);
+  const detail = [ofCount(data.attended, data.eligible), sample].filter(Boolean).join(', ');
+  return (
+    <View accessible accessibilityLabel={`Attendance rate: ${formatPercent(data.attendance_rate)}. ${detail}`}>
+      <Text variant="overline" color="onHeroMuted">
+        Attendance rate
+      </Text>
+      <Text variant="giant" color="onHero">
+        {formatPercent(data.attendance_rate)}
+      </Text>
+      <Text variant="label" color="onHeroMuted">
+        {detail}
+      </Text>
     </View>
   );
 }
@@ -102,8 +125,17 @@ export function StatisticsScreen() {
   };
 
   return (
-    <Screen scroll onRefresh={refresh} refreshing={refreshing} edges={['top', 'left', 'right']}>
-      <ScreenHeader title="Statistics" />
+    <Screen
+      hero={
+        <ScreenHeader title="Statistics">
+          {view === 'me' ? <RateHeadline communityId={communityId} window={window} /> : null}
+        </ScreenHeader>
+      }
+      scroll
+      onRefresh={refresh}
+      refreshing={refreshing}
+      edges={['top', 'left', 'right']}
+    >
 
       {isOrganizer ? (
         <SegmentedControl

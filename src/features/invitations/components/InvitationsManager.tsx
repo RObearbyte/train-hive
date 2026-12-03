@@ -168,7 +168,7 @@ export function InvitationsManager({ community }: { community: Community }) {
         <Card style={{ gap: spacing.md }}>
           <Banner tone="success" message="Code created. Share it with the people you want to invite." />
           <Text
-            variant="display"
+            variant="numeralSm"
             align="center"
             selectable
             accessibilityLabel={`Invitation code ${formatInvitationCode(createdNow.code).split('').join(' ')}`}

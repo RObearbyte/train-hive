@@ -19,8 +19,11 @@ import { StatCard, StatGrid } from './StatCard';
 export function MemberStatsView({
   stats,
   subject,
+  rateShownAbove = false,
 }: {
   stats: MemberStatistics;
+  /** The attendance rate is already the screen's headline, so no card repeats it. */
+  rateShownAbove?: boolean;
   /** Name of the member being viewed; omit for "my" statistics. */
   subject?: string;
 }) {
@@ -46,27 +49,36 @@ export function MemberStatsView({
   // Months with no eligible training stay in the series as empty slots.
   const rates = months.map((month) => (month.eligible > 0 ? month.attendance_rate : null));
 
+  const notRecorded = (
+    <StatCard
+      label="Not recorded"
+      value={formatCount(stats.not_recorded)}
+      detail={stats.not_recorded === 1 ? 'event' : 'events'}
+      note="Not an absence, but included in the rate"
+    />
+  );
+  const rateNote = (
+    <Text variant="caption" color="textMuted">
+      {RATE_NOTE} {NOT_RECORDED_NOTE}
+    </Text>
+  );
+
   return (
     <View style={{ gap: spacing.lg }}>
-      <View style={{ gap: spacing.sm }}>
-        <StatGrid>
-          <StatCard
-            label="Attendance rate"
-            value={formatPercent(stats.attendance_rate)}
-            detail={ofCount(stats.attended, stats.eligible)}
-            note={rateSample}
-          />
-          <StatCard
-            label="Not recorded"
-            value={formatCount(stats.not_recorded)}
-            detail={stats.not_recorded === 1 ? 'event' : 'events'}
-            note="Not an absence, but included in the rate"
-          />
-        </StatGrid>
-        <Text variant="caption" color="textMuted">
-          {RATE_NOTE} {NOT_RECORDED_NOTE}
-        </Text>
-      </View>
+      {rateShownAbove ? null : (
+        <View style={{ gap: spacing.sm }}>
+          <StatGrid>
+            <StatCard
+              label="Attendance rate"
+              value={formatPercent(stats.attendance_rate)}
+              detail={ofCount(stats.attended, stats.eligible)}
+              note={rateSample}
+            />
+            {notRecorded}
+          </StatGrid>
+          {rateNote}
+        </View>
+      )}
 
       <StatGrid>
         <StatCard
@@ -80,10 +92,12 @@ export function MemberStatsView({
           detail={`${subject ? 'Said' : 'You said'} going`}
         />
         <StatCard label="Missed" value={formatCount(stats.missed)} help={MISSED_HELP} />
+        {rateShownAbove ? notRecorded : null}
         {stats.walk_ins > 0 ? (
           <StatCard label="Walk-ins" value={formatCount(stats.walk_ins)} help={WALK_INS_HELP} />
         ) : null}
       </StatGrid>
+      {rateShownAbove ? rateNote : null}
 
       <StatGrid>
         <StatCard

@@ -1,5 +1,4 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { View } from 'react-native';
 
 import { isOrganizerOf } from '@/features/community/domain/sessionAccess';
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
@@ -9,7 +8,7 @@ import { useTraining } from '@/features/trainings/hooks/useTrainings';
 import { isValidTimeZone } from '@/lib/datetime';
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Button, EmptyState, ErrorState, LoadingState, Screen } from '@/ui';
+import { EmptyState, ErrorState, LoadingState, Screen, Hero } from '@/ui';
 
 export default function EditTrainingScreen() {
   const router = useRouter();
@@ -76,10 +75,7 @@ export default function EditTrainingScreen() {
   }
 
   return (
-    <Screen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={toDetails} />
-      </View>
+    <Screen hero={<Hero title="Edit event" onBack={toDetails} />}>
       {body}
     </Screen>
   );

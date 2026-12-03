@@ -40,6 +40,19 @@ describe.each(themes)('Q8 status token contrast (%s)', (_name, c) => {
   it('the bell badge and the invite button text (onAccent on accent) are readable', () => {
     expect(ratio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(4.5);
   });
+  it('orange used as text (accentText) is readable on the page and on cards', () => {
+    for (const surface of [c.background, c.surface, c.surfaceRaised]) {
+      expect(ratio(c.accentText, surface), surface).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('every text colour used on the navy hero is readable on it', () => {
+    for (const fg of [c.onHero, c.onHeroMuted, c.heroAccent]) {
+      expect(ratio(fg, c.hero), fg).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('the progress fill stands out from its track (3:1, non-text)', () => {
+    expect(ratio(c.primary, c.track)).toBeGreaterThanOrEqual(3);
+  });
   it('registration states differ from confirmed without colour: glyph and fill style', () => {
     expect(statusMeta.registration_open.icon).not.toBe(statusMeta.confirmed.icon);
     expect(statusMeta.registration_open.visual).not.toBe(statusMeta.confirmed.visual);

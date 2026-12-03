@@ -36,7 +36,7 @@ export function Banner({ tone = 'info', title, message, action, style }: BannerP
         {
           backgroundColor: colors[cfg.soft],
           borderColor: colors[cfg.accent],
-          borderRadius: radii.md,
+          borderRadius: radii.sm,
           padding: spacing.md,
           gap: spacing.md,
         },
@@ -56,7 +56,7 @@ export function Banner({ tone = 'info', title, message, action, style }: BannerP
 }
 
 const styles = StyleSheet.create({
-  base: { borderWidth: 1, alignSelf: 'stretch' },
+  base: { borderLeftWidth: 4, alignSelf: 'stretch' },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   body: { flex: 1, gap: 2 },
 });

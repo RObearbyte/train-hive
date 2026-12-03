@@ -48,8 +48,7 @@ export default function ProfileScreen() {
 
   if (!community || !membership) {
     return (
-      <Screen edges={['top', 'left', 'right']}>
-        <ScreenHeader title="Profile" />
+      <Screen hero={<ScreenHeader title="Profile" />} edges={['top', 'left', 'right']}>
         {current.error ? (
           <ErrorState
             message={userMessage(current.error.code, current.error.field)}
@@ -68,13 +67,12 @@ export default function ProfileScreen() {
 
   return (
     <Screen
+      hero={<ScreenHeader title="Profile" />}
       scroll
       edges={['top', 'left', 'right']}
       onRefresh={refresh}
       refreshing={current.isRefetching}
     >
-      <ScreenHeader title="Profile" />
-
       {/* Showing cached data while the latest refresh failed. */}
       {current.error ? (
         <Banner

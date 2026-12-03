@@ -4,7 +4,7 @@ import { useTheme, type ColorToken, type IconName } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -22,7 +22,7 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const heights: Record<ButtonSize, number> = { sm: 44, md: 50, lg: 56 };
+const heights: Record<ButtonSize, number> = { sm: 44, md: 52, lg: 58 };
 
 export function Button({
   label,
@@ -52,9 +52,14 @@ export function Button({
     bg = colors.danger;
     border = colors.danger;
     fg = 'onDanger';
+  } else if (variant === 'accent') {
+    // Ember Orange fill with navy text: for actions on the navy hero.
+    bg = colors.accent;
+    border = colors.accent;
+    fg = 'onAccent';
   } else if (variant === 'secondary') {
-    border = colors.primary;
-    fg = 'primary';
+    border = colors.borderStrong;
+    fg = 'text';
   }
 
   return (
@@ -85,7 +90,14 @@ export function Button({
         ) : icon ? (
           <Icon name={icon} size={18} color={fg} />
         ) : null}
-        <Text variant="label" color={fg} style={styles.label} numberOfLines={1}>
+        <Text
+          variant="button"
+          color={fg}
+          style={[styles.label, size === 'sm' ? styles.small : null]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
           {label}
         </Text>
       </View>
@@ -97,5 +109,6 @@ const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
   full: { alignSelf: 'stretch' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  label: { textAlign: 'center' },
+  label: { textAlign: 'center', flexShrink: 1 },
+  small: { fontSize: 17, lineHeight: 22 },
 });

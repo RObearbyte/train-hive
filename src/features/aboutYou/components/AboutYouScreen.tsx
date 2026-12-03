@@ -1,11 +1,10 @@
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import { ConfirmDialog } from '@/features/community/components/ConfirmDialog';
 import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, Card, ErrorState, LoadingState, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, ErrorState, LoadingState, Text, useTheme, Hero } from '@/ui';
 
 import { aboutYouErrorMessage } from '../domain/aboutYou';
 import { useAboutYouPrompt, useClearAboutYou, useMyAboutYou } from '../hooks/useAboutYou';
@@ -37,29 +36,18 @@ export function AboutYouScreen({ welcome }: { welcome: boolean }) {
     void markSeen().finally(leave);
   };
 
-  const header = (
-    <>
-      {welcome ? null : (
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={leave} />
-        </View>
-      )}
-      <Text variant="title">About you</Text>
-    </>
-  );
+  const hero = <Hero title="About you" onBack={welcome ? undefined : leave} />;
 
   if (query.isPending) {
     return (
-      <KeyboardScreen>
-        {header}
+      <KeyboardScreen hero={hero}>
         <LoadingState message="Loading" style={{ flex: 1 }} />
       </KeyboardScreen>
     );
   }
   if (!query.data) {
     return (
-      <KeyboardScreen>
-        {header}
+      <KeyboardScreen hero={hero}>
         <ErrorState
           message={aboutYouErrorMessage(query.error)}
           onRetry={() => {
@@ -75,8 +63,7 @@ export function AboutYouScreen({ welcome }: { welcome: boolean }) {
   const data = query.data;
 
   return (
-    <KeyboardScreen>
-      {header}
+    <KeyboardScreen hero={hero}>
       <Text color="textMuted">{INTRO}</Text>
       {query.isError ? (
         <Banner

@@ -9,7 +9,7 @@ import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen'
 import type { Community } from '@/lib/database.types';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, ErrorState, LoadingState, Screen, Text, TextField, useTheme } from '@/ui';
+import { Banner, Button, ErrorState, LoadingState, Screen, Text, TextField, useTheme, Hero } from '@/ui';
 
 import {
   COMMUNITY_NAME_MAX,
@@ -39,10 +39,7 @@ export function CommunitySettingsScreen() {
 
   if (!community) {
     return (
-      <Screen>
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={() => goBack(router)} />
-        </View>
+      <Screen hero={<Hero title="Community settings" onBack={() => goBack(router)} />}>
         {current.error ? (
           <ErrorState
             message={userMessage(current.error.code, current.error.field)}
@@ -132,19 +129,7 @@ function SettingsForm({ community }: { community: Community }) {
   const banner = view && view.target === 'banner' ? view : null;
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={() => goBack(router)}
-          disabled={busy}
-        />
-      </View>
-      <Text variant="title">Community settings</Text>
-
+    <KeyboardScreen hero={<Hero onBack={() => goBack(router)} backDisabled={busy} title="Community settings" />}>
       {banner ? <Banner tone={banner.tone} message={banner.message} /> : null}
       {latest ? (
         <View style={{ gap: spacing.sm }}>

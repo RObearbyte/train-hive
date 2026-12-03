@@ -9,6 +9,7 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { useRemovalNotice } from '@/features/community/hooks/useRemovalNotice';
 import { useInactivityNotice } from '@/features/retention/hooks/useInactivityNotice';
 import { QuickInvite } from '@/features/invitations/components/QuickInvite';
+import { useMyStatistics } from '@/features/statistics/hooks/useStatistics';
 import { FAB_CLEARANCE } from '@/features/invitations/domain/quickInvite';
 import { AnnouncementRow } from '@/features/notifications/components/AnnouncementRow';
 import { PushPromptCard } from '@/features/notifications/components/PushPromptCard';
@@ -21,6 +22,7 @@ import { kindLabel } from '@/features/trainings/domain/events';
 import { useCommunityTrainings } from '@/features/trainings/hooks/useTrainings';
 import { formatSessionWhen, isValidTimeZone } from '@/lib/datetime';
 import { userMessage } from '@/lib/errors';
+import { reportError } from '@/lib/logger';
 import { useNow } from '@/lib/useNow';
 import {
   Banner,
@@ -37,6 +39,7 @@ import {
 } from '@/ui';
 
 import { buildHomeFeed } from '../domain/homeFeed';
+import { HomeStats } from './HomeStats';
 
 const ATTENDANCE_COUNT = 3;
 
@@ -49,6 +52,7 @@ export function HomeScreen() {
   const { community, profile, isOrganizer } = useCurrentMembership();
   const trainings = useCommunityTrainings(now);
   const activity = useActivity();
+  const stats = useMyStatistics(community?.id ?? null, '30d');
   const removal = useRemovalNotice();
   const inactivity = useInactivityNotice();
 
@@ -76,6 +80,7 @@ export function HomeScreen() {
   const refresh = () => {
     trainings.refetch();
     activity.refetch();
+    stats.refetch().catch((error: unknown) => reportError('home.statistics', error));
   };
 
   const attendanceSection =
@@ -228,15 +233,23 @@ export function HomeScreen() {
         onRefresh={refresh}
         refreshing={trainings.isRefetching || activity.isRefetching}
         contentContainerStyle={isOrganizer ? { paddingBottom: FAB_CLEARANCE } : undefined}
+        hero={
+          <ScreenHeader
+            heading={
+              <View style={{ gap: spacing.xxs }}>
+                <CommunityTitle />
+                {profile ? (
+                  <Text variant="display" color="onHero" numberOfLines={3}>
+                    {`Let's go,\n${profile.display_name}`}
+                  </Text>
+                ) : null}
+              </View>
+            }
+          >
+            <HomeStats stats={stats} />
+          </ScreenHeader>
+        }
       >
-        <ScreenHeader
-          left={
-            <View>
-              <CommunityTitle />
-              {profile ? <Text color="textMuted">Hi, {profile.display_name}</Text> : null}
-            </View>
-          }
-        />
         {removal.message ? (
           <Banner
             tone="info"

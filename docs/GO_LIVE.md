@@ -49,7 +49,7 @@ Status today: all four milestones are built and tested locally (2003 automated t
 |---|---|---|
 | 17 | Create the build configuration (`eas.json`) and link the Expo project. | Claude |
 | 18 | Create a free Expo account (expo.dev) and run `npx eas-cli@latest login`, `eas init`. | Owner |
-| 19 | Replace the placeholder app icon, adaptive icon and splash screen with real artwork (hexagon/bear identity). | Owner + Claude |
+| 19 | ~~Replace the placeholder app icon, adaptive icon and splash screen.~~ Done 2026-12-04 from the TrainHive mark; check them on a phone with the next build. | Done |
 | 20 | `npx eas-cli@latest build -p android --profile preview` (about 15–20 minutes), then send members the download link. | Owner |
 | 21 | Put the APK link into `EXPO_PUBLIC_APP_DOWNLOAD_URL` for the invitation message. | Owner |
 

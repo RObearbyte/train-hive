@@ -37,7 +37,7 @@ const OUTCOME_STYLE: Record<AttendanceStatus, { icon: IconName; fg: ColorToken; 
 
 /** Glyph + word, never color alone. */
 function OutcomeChip({ outcome }: { outcome: AttendanceStatus }) {
-  const { colors, radii, spacing } = useTheme();
+  const { fonts, colors, radii, spacing } = useTheme();
   const style = OUTCOME_STYLE[outcome] ?? OUTCOME_STYLE.unrecorded;
   return (
     <View
@@ -54,7 +54,7 @@ function OutcomeChip({ outcome }: { outcome: AttendanceStatus }) {
       }}
     >
       <Icon name={style.icon} size={16} color={style.fg} />
-      <Text variant="caption" color={outcome === 'unrecorded' ? 'textMuted' : 'text'} style={{ fontWeight: '700' }}>
+      <Text variant="caption" color={outcome === 'unrecorded' ? 'textMuted' : 'text'} style={{ fontFamily: fonts.textBold }}>
         {outcomeLabel(outcome)}
       </Text>
     </View>

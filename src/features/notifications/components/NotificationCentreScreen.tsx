@@ -6,18 +6,7 @@ import type { AppNotification } from '@/lib/database.types';
 import { isValidTimeZone } from '@/lib/datetime';
 import { userMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
-import {
-  Banner,
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  Screen,
-  Text,
-  useTheme,
-} from '@/ui';
+import { Banner, Button, Card, Divider, EmptyState, ErrorState, LoadingState, Screen, useTheme, Hero } from '@/ui';
 
 import { hrefForLink, parseAppLink } from '../domain/deepLink';
 import { useActivity } from '../hooks/useActivity';
@@ -104,28 +93,22 @@ export function NotificationCentreScreen() {
 
   return (
     <Screen
+      hero={<Hero title="Notifications" onBack={back} />}
       scroll
       edges={['top', 'left', 'right']}
       onRefresh={activity.refetch}
       refreshing={activity.isRefetching}
     >
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={back} />
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
-          Notifications
-        </Text>
-        {activity.unreadNotificationCount > 0 ? (
-          <Button
-            label="Mark all read"
-            variant="ghost"
-            size="sm"
-            loading={markAll.isPending}
-            onPress={() => markAll.mutate()}
-          />
-        ) : null}
-      </View>
+      {activity.unreadNotificationCount > 0 ? (
+        <Button
+          label="Mark all read"
+          variant="ghost"
+          size="sm"
+          loading={markAll.isPending}
+          onPress={() => markAll.mutate()}
+          style={{ alignSelf: 'flex-end' }}
+        />
+      ) : null}
       <PushPromptCard />
       {actionError ? (
         <Banner tone="error" message={userMessage(actionError.code, actionError.field)} />

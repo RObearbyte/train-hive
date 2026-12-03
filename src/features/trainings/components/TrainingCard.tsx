@@ -4,8 +4,15 @@ import { DiscussionChip } from '@/features/eventFeed/components/DiscussionChip';
 import { NeedsAttendanceCue } from '@/features/attendance/components/AttendanceEntryPoint';
 import { RsvpControl } from '@/features/rsvp/components/RsvpControl';
 import type { RsvpResponse, TrainingSession } from '@/lib/database.types';
-import { formatDateTimeRange, formatSessionWhen, isValidTimeZone } from '@/lib/datetime';
-import { Card, Divider, Icon, ProgressBar, StatusBadge, Text, statusMeta, useTheme } from '@/ui';
+import {
+  formatDateTimeRange,
+  formatSessionWhen,
+  formatShortDate,
+  isValidTimeZone,
+  relativeDayLabel,
+  utcToWallTime,
+} from '@/lib/datetime';
+import { Card, Divider, Icon, ProgressBar, StatusBadge, Tag, Text, statusMeta, useTheme } from '@/ui';
 
 import { cancellationReasonLine } from '../domain/cancellation';
 import { courseLine, kindInfo } from '../domain/events';
@@ -18,6 +25,7 @@ import {
 } from '../domain/presentation';
 import { deriveDisplayStatus, participationSummary } from '../domain/status';
 import { useSubtypeLabel } from '../hooks/useTrainings';
+import { GoingAvatars } from './GoingAvatars';
 import { KindChip } from './KindChip';
 
 export interface TrainingCardProps {
@@ -67,7 +75,7 @@ export function TrainingCard({
     .join(', ');
 
   return (
-    <Card>
+    <Card accent={!featured}>
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
@@ -88,11 +96,20 @@ export function TrainingCard({
       >
         {/* When */}
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm }}>
-          <View style={{ flex: 1, gap: spacing.xxs }}>
-            <Text variant={featured ? 'title' : 'heading'} accessibilityRole="text">
-              {when}
-            </Text>
-            <Text variant="label">{session.title}</Text>
+          <View style={{ flex: 1, gap: spacing.xs }}>
+            {featured ? (
+              <>
+                <Tag label={relativeDayLabel(session.starts_at, zone, now) ?? formatShortDate(session.starts_at, zone)} />
+                <Text variant="numeral" accessibilityRole="text">
+                  {utcToWallTime(session.starts_at, zone).time}
+                </Text>
+              </>
+            ) : (
+              <Text variant="overline" color="accentText">
+                {when}
+              </Text>
+            )}
+            <Text variant="cardTitle">{session.title}</Text>
           </View>
           <Icon name="chevron-right" size={20} color="textMuted" />
         </View>
@@ -118,6 +135,15 @@ export function TrainingCard({
 
         {/* How many */}
         <View style={{ gap: spacing.xs }}>
+          {featured ? (
+            <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: spacing.sm }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', flexShrink: 1 }}>
+                <Text variant="numeralSm">{summary.going}</Text>
+                <Text variant="cardTitle">{summary.max === null ? ' going' : `/${summary.max} in`}</Text>
+              </View>
+              <GoingAvatars sessionId={session.id} />
+            </View>
+          ) : null}
           {!compact && (summary.min !== null || summary.max !== null) ? (
             <ProgressBar
               value={summary.going}
@@ -128,7 +154,7 @@ export function TrainingCard({
             />
           ) : null}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md }}>
-            <Text variant="label">{lines.count}</Text>
+            {featured ? null : <Text variant="label">{lines.count}</Text>}
             {lines.need && !compact ? <Text color="textMuted">{lines.need}</Text> : null}
             {lines.spots && !compact ? <Text color="textMuted">{lines.spots}</Text> : null}
           </View>

@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen';
@@ -10,7 +9,7 @@ import { DISPLAY_NAME_MAX } from '@/features/onboarding/domain/displayName';
 import type { AddCommunityFlow } from '@/features/onboarding/domain/flowRoutes';
 import { useOnboarding } from '@/features/onboarding/hooks/OnboardingProvider';
 import { useFlowNavigation } from '@/features/onboarding/hooks/useFlowNavigation';
-import { Banner, Button, Text, TextField, useTheme } from '@/ui';
+import { Banner, Button, TextField, Hero } from '@/ui';
 
 import {
   COMMUNITY_NAME_MAX,
@@ -32,7 +31,6 @@ import { TimeZoneField } from './TimeZoneField';
  */
 export function CreateCommunityScreen({ flow }: { flow: AddCommunityFlow }) {
   const navigation = useFlowNavigation(flow);
-  const { spacing } = useTheme();
   const onboarding = useOnboarding();
   // Snapshot from when the screen opened: clearing the shared code after success must not redirect.
   const [code] = useState(onboarding.creatorCode);
@@ -88,23 +86,16 @@ export function CreateCommunityScreen({ flow }: { flow: AddCommunityFlow }) {
   const isNetwork = create.error?.code === 'network_error';
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={navigation.back}
-          disabled={busy}
+    <KeyboardScreen
+      hero={
+        <Hero
+          title="Create your community"
+          subtitle="You will be its organizer and can invite members afterwards."
+          onBack={navigation.back}
+          backDisabled={busy}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">Create your community</Text>
-        <Text color="textMuted">You will be its organizer and can invite members afterwards.</Text>
-      </View>
-
+      }
+    >
       {banner ? (
         <Banner
           tone={banner.tone}

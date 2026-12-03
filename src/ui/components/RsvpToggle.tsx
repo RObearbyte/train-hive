@@ -58,7 +58,7 @@ export function RsvpToggle({ value, onChange, disabled = false, pending = false,
             style={({ pressed }) => [
               styles.option,
               {
-                borderRadius: radii.lg,
+                borderRadius: radii.md,
                 backgroundColor: bg,
                 borderColor: selected ? bg : colors.borderStrong,
                 opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
@@ -70,7 +70,7 @@ export function RsvpToggle({ value, onChange, disabled = false, pending = false,
             ) : (
               <Icon name={selected ? 'check-circle' : option.icon} size={22} color={fg} />
             )}
-            <Text variant="heading" color={fg} style={styles.label}>
+            <Text variant="button" color={fg} style={styles.label}>
               {option.label}
             </Text>
           </Pressable>
@@ -85,12 +85,12 @@ const styles = StyleSheet.create({
   option: {
     flex: 1,
     minHeight: 60,
-    borderWidth: 2,
+    borderWidth: 1.5,
     paddingHorizontal: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  label: { fontSize: 17 },
+  label: { flexShrink: 1, textAlign: 'center' },
 });

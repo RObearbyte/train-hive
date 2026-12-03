@@ -12,7 +12,7 @@ import { formatDateTime, formatDateTimeRange, isValidTimeZone } from '@/lib/date
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
 import { useNow } from '@/lib/useNow';
-import { Banner, Button, Card, EmptyState, ErrorState, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, EmptyState, ErrorState, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { markAllSummary, runMarkAll, type MarkAllProgress, type MarkAllResult } from '../domain/markAll';
 import {
@@ -200,16 +200,11 @@ export function AttendanceScreen({ sessionId }: { sessionId: string }) {
   };
 
   // ---- body states ----------------------------------------------------------------------
-  const back = (
-    <View style={{ alignItems: 'flex-start' }}>
-      <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-    </View>
-  );
+  const plainHero = <Hero title="Attendance" onBack={goBack} />;
 
   if (sheetQuery.isPending) {
     return (
-      <Screen>
-        {back}
+      <Screen hero={plainHero}>
         <LoadingState message="Loading attendance" style={{ flex: 1 }} />
       </Screen>
     );
@@ -218,8 +213,7 @@ export function AttendanceScreen({ sessionId }: { sessionId: string }) {
   if (!sheet || mode === null) {
     const error = toAppError(sheetQuery.error);
     return (
-      <Screen>
-        {back}
+      <Screen hero={plainHero}>
         <ErrorState
           title="Could not load attendance"
           message={userMessage(error.code, error.field)}
@@ -233,8 +227,7 @@ export function AttendanceScreen({ sessionId }: { sessionId: string }) {
   if (mode.kind !== 'record' && mode.kind !== 'correct') {
     const copy = unavailableCopy(mode, session, zone);
     return (
-      <Screen scroll onRefresh={refetch} refreshing={sheetQuery.isRefetching}>
-        {back}
+      <Screen hero={plainHero} scroll onRefresh={refetch} refreshing={sheetQuery.isRefetching}>
         <EmptyState
           title={copy.title}
           message={copy.message}
@@ -267,19 +260,6 @@ export function AttendanceScreen({ sessionId }: { sessionId: string }) {
 
   const header = (
     <View style={{ gap: spacing.md }}>
-      {back}
-      <View style={{ gap: spacing.xs }}>
-        <Text variant="title">Attendance</Text>
-        {session ? (
-          <>
-            <Text variant="label">{session.title}</Text>
-            <Text color="textMuted">
-              {formatDateTimeRange(session.starts_at, session.ends_at, zone)}
-            </Text>
-          </>
-        ) : null}
-      </View>
-
       {sheetQuery.isError ? (
         <Banner
           tone="warning"
@@ -390,7 +370,20 @@ export function AttendanceScreen({ sessionId }: { sessionId: string }) {
     ) : null;
 
   return (
-    <Screen padded={false}>
+    <Screen
+      padded={false}
+      hero={
+        <Hero
+          title="Attendance"
+          subtitle={
+            session
+              ? `${session.title}\n${formatDateTimeRange(session.starts_at, session.ends_at, zone)}`
+              : undefined
+          }
+          onBack={goBack}
+        />
+      }
+    >
       <FlatList
         data={entries}
         extraData={[record.pendingUserIds, record.rowErrors, mode.kind]}

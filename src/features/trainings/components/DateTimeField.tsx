@@ -52,7 +52,7 @@ export function DateTimeField({
         style={
           {
             fontSize: typography.body.fontSize,
-            fontFamily: 'inherit',
+            fontFamily: typography.body.fontFamily,
             boxSizing: 'border-box',
             width: '100%',
             minHeight: minTouchTarget + 6,

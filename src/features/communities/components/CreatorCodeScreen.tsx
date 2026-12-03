@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen';
 import type { AddCommunityFlow } from '@/features/onboarding/domain/flowRoutes';
@@ -11,7 +10,7 @@ import {
 } from '@/features/onboarding/domain/invitationCode';
 import { useOnboarding } from '@/features/onboarding/hooks/OnboardingProvider';
 import { useFlowNavigation } from '@/features/onboarding/hooks/useFlowNavigation';
-import { Banner, Button, Text, TextField, useTheme } from '@/ui';
+import { Banner, Button, TextField, useTheme, Hero } from '@/ui';
 
 import { mapCreatorError } from '../domain/creatorErrors';
 import { usePreviewCreatorCode } from '../hooks/useCommunityMutations';
@@ -23,7 +22,7 @@ const FORMAT_HINT =
 /** Creator flow, screen 1: the creator code. */
 export function CreatorCodeScreen({ flow }: { flow: AddCommunityFlow }) {
   const navigation = useFlowNavigation(flow);
-  const { spacing } = useTheme();
+  const { fonts } = useTheme();
   const { creatorCode, setCreatorCode } = useOnboarding();
   const preview = usePreviewCreatorCode();
 
@@ -61,26 +60,16 @@ export function CreatorCodeScreen({ flow }: { flow: AddCommunityFlow }) {
   const bannerError = banner && banner.target !== 'code' ? banner : null;
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={navigation.back}
-          disabled={preview.isPending}
+    <KeyboardScreen
+      hero={
+        <Hero
+          title="Enter your creator code"
+          subtitle="A creator code lets you start a new community and become its organizer. Codes are issued by the TrainHive team."
+          onBack={navigation.back}
+          backDisabled={preview.isPending}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">Enter your creator code</Text>
-        <Text color="textMuted">
-          A creator code lets you start a new community and become its organizer. Codes are issued
-          by the TrainHive team.
-        </Text>
-      </View>
-
+      }
+    >
       {bannerError ? <Banner tone={bannerError.tone} message={bannerError.message} /> : null}
 
       <TextField
@@ -91,6 +80,7 @@ export function CreatorCodeScreen({ flow }: { flow: AddCommunityFlow }) {
         onChangeText={onChangeCode}
         error={fieldError}
         editable={!preview.isPending}
+        style={{ fontFamily: fonts.displayHeavy, fontSize: 28, letterSpacing: 4, textAlign: 'center' }}
         autoCapitalize="characters"
         autoCorrect={false}
         autoComplete="off"

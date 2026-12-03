@@ -10,7 +10,7 @@ import { usePush } from '@/features/notifications/hooks/PushProvider';
 import { deviceTimeZone, formatLongDate, isValidTimeZone } from '@/lib/datetime';
 import type { ConsentPurpose } from '@/lib/database.types';
 import { userMessage } from '@/lib/errors';
-import { Banner, Button, Card, Divider, ErrorState, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, Divider, ErrorState, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import {
   describeTermsVersion,
@@ -111,19 +111,11 @@ export function PrivacySettingsScreen() {
     );
   };
 
-  const header = (
-    <>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-      </View>
-      <Text variant="title">Privacy</Text>
-    </>
-  );
+  const hero = <Hero title="Privacy" onBack={goBack} />;
 
   if (!consents) {
     return (
-      <Screen>
-        {header}
+      <Screen hero={hero}>
         {error ? (
           <ErrorState message={userMessage(error.code, error.field)} onRetry={refetch} style={{ flex: 1 }} />
         ) : (
@@ -139,8 +131,7 @@ export function PrivacySettingsScreen() {
   const withdrawingNow = set.isPending && set.variables?.granted === false;
 
   return (
-    <Screen scroll>
-      {header}
+    <Screen hero={hero} scroll>
       <Text color="textMuted">
         You decide what TrainHive may do with optional information. You can change your mind at any
         time, and turning something off takes effect immediately.

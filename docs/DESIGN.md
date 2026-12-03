@@ -1,6 +1,6 @@
 # TrainHive design system
 
-Bear-inspired sports-tech: premium but approachable, athletic but not aggressive. Subtle hexagon geometry, calm motion (only `Pressable` feedback), light and dark themes. Everything lives in `src/ui/` and is imported from `@/ui`. Colors exist only in `src/ui/theme/`; components read them through `useTheme()` (system color scheme).
+"Bold athletic" (approved 2026-12-04, see `docs/DESIGN_UPLIFT.md`): a navy hero with the orange hexagon lattice at the top of every screen, condensed italic capitals for headlines, numbers and buttons, calm motion (only `Pressable` feedback), light and dark themes. Everything lives in `src/ui/` and is imported from `@/ui`. Colors exist only in `src/ui/theme/`; components read them through `useTheme()` (system color scheme).
 
 ## Tokens
 
@@ -8,8 +8,8 @@ Brand: Midnight Navy `#14263D`, Community Teal `#168F88`, Endurance Blue `#3478C
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| background | #F5F7F8 | #0D1A2B | screen |
-| surface / surfaceRaised | #FFFFFF / #FFFFFF | #14263D / #1C3350 | cards, inputs, list rows |
+| background | #EEF1F4 | #08111D | screen |
+| surface / surfaceRaised | #FFFFFF / #FFFFFF | #101F33 / #172B45 | cards, inputs, list rows |
 | border / borderStrong | #D3DBE2 / #6B7A8A | #2B4561 / #8496AA | dividers / input and control outlines (3:1) |
 | text / textMuted | #14263D / #4A5B6E | #F5F7F8 / #AAB8C6 | body / secondary |
 | primary / onPrimary | #0F766F / #FFFFFF | #3CC0B8 / #0D1A2B | main action (teal; light shade darkened so white text passes) |
@@ -18,12 +18,17 @@ Brand: Midnight Navy `#14263D`, Community Teal `#168F88`, Endurance Blue `#3478C
 | danger / onDanger | #B3261E / #FFFFFF | #FF8F86 / #0D1A2B | destructive, errors |
 | success, warning, info | #1B6B43, #8A4B00, #2A67A8 | #62D39B, #F2C14E, #86B8EC | semantic text/icons |
 | hero / onHero / onHeroMuted | #14263D / #F5F7F8 / #E8D8B8 | #14263D / #F5F7F8 / #E8D8B8 | brand hero surface (welcome screen): Midnight Navy with Arctic White text and Warm Sand secondary text. Same in both themes; use with `HexMotif`. onHero 14.22:1, onHeroMuted 10.87:1 on hero |
+| accentText | #9A3F0B | #F47735 | orange used as text (card dates, record labels) |
+| heroAccent | #F47735 | #F47735 | orange on the navy hero (motto, highlighted number, lattice) |
+| track | #D3DBE2 | #2B4561 | progress bar track |
 | dangerSoft, successSoft, warningSoft, infoSoft | tinted backgrounds for Banner and status | | |
 
-Other scales: spacing `xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32, xxxl 48`; radii `sm 6, md 10, lg 16, xl 24, pill`; `MIN_TOUCH_TARGET = 44`; elevation `none/low/medium`.
-Typography (system font): display 34/40 800, title 24/30 700, heading 18/24 700, body 16/22 400, label 15/20 600, caption 13/18 400. Text allows font scaling up to 1.6x.
+Other scales: spacing `xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32, xxxl 48`; radii `sm 4, md 6, lg 8, xl 12, pill`; `MIN_TOUCH_TARGET = 44`; elevation `none/low/medium`.
+Typography: Barlow (reading text) and Barlow Condensed (headlines, numbers, buttons), bundled with the app (`src/ui/fonts.ts`, SIL Open Font License, nothing fetched from Google at run time). Each weight is its own family (`fonts` in `tokens.ts`): never add `fontWeight` on top. Variants: giant 62/66, numeral 56/60, numeralSm 40/44, display 44/48, title 32/38, heading 22/28 (these in capitals), cardTitle 23/28 capitals, button 19/24 italic capitals, body 16/22, label 15/20, caption 13/18, overline 12/16 tracked capitals. Reading text scales up to 1.6x; large headlines and numbers have lower caps (`maxFontScale`).
 
 ## Contrast (WCAG 2.x, computed from the token values)
+
+The table below predates the 2026-12-04 palette (new page and dark surface colours). The pairs of the new design were checked when it was drawn (64 pairs, all passing) and `src/ui/theme/qa-statusContrast.test.ts` checks status labels, accentText, hero text and the progress fill in both themes. Text over the hexagon lines is not measured.
 
 Required: 4.5:1 for text, 3:1 for large text and UI boundaries. Every pair used by the components passes; the lowest text ratio is 4.87 (info on infoSoft, light) and the lowest UI-boundary ratio is 4.09.
 
@@ -65,8 +70,10 @@ Status is always glyph + label + fill style, never color alone. Provisional stat
 | Component | Notes |
 |---|---|
 | Screen | `SafeAreaView` + background; `scroll`, `padded`, `onRefresh`/`refreshing`, `edges` (reduce when a navigator header/tab bar already covers an edge). |
-| Text | `variant` display/title/heading/body/label/caption, `color` = any color token. Headings get `accessibilityRole="header"`. |
-| Button | primary/secondary/ghost/danger, sm(44)/md(50)/lg(56), `loading` (spinner, busy+disabled state), `disabled`, `icon`, `fullWidth`. Always has a text label. |
+| Hero | The navy top of a screen: title (or `heading`), optional Back, subtitle, controls on the right, a tag above, numbers below. Pass it to `Screen hero`. Sets light status bar icons while shown. |
+| Tag, StatTile | Slanted orange label ("Today"); one big number with its label on the hero. |
+| Text | `variant` (see Typography), `color` = any color token. Headings get `accessibilityRole="header"`. |
+| Button | primary/accent/secondary (outlined)/ghost/danger, sm(44)/md(52)/lg(58), `loading` (spinner, busy+disabled state), `disabled`, `icon`, `fullWidth`. Always has a text label. |
 | IconButton | 44x44, `accessibilityLabel` is required. |
 | Card | Raised surface; `onPress` makes it a button (give it an `accessibilityLabel` summarising the content). |
 | TextField | Label above, helper, error (icon + text, live region), `ref` as a prop (React 19), spreads `TextInput` props so `<Controller render={({field}) => <TextField ref={field.ref} value={field.value} onChangeText={field.onChange} onBlur={field.onBlur} error={errors.x?.message} />}>` works. |
@@ -96,8 +103,8 @@ Status is always glyph + label + fill style, never color alone. Provisional stat
 
 ## Brand assets
 
-`assets/brand/trainhive-mark.svg` is the source vector for the mark (hexagon holding a pack of three hexagons). The web icons (`public/icons/`, `public/icon.png`, both favicons) are exports of it; the native app icons and splash in `assets/images/` are still the Expo placeholders.
+`assets/brand/trainhive-mark.svg` is the source vector for the mark (hexagon holding a pack of three hexagons). The web icons (`public/icons/`, `public/icon.png`, both favicons) and the native icon, adaptive icon (foreground, background, monochrome) and splash image in `assets/images/` are exports of it. The adaptive foreground keeps the mark inside the Android safe circle.
 
 ## Not yet verified
 
-No component has been rendered on a device or simulator. Type-check and lint pass; screen-reader behavior, dashed borders on Android, and `HexMotif` rendering need a manual check in Expo Go.
+The new design was checked in a browser against a local stand-in backend (light and dark, 360 px and wide), not on an Android or iOS device: fonts, status bar over the hero, icon and splash, large text and screen readers need a device check with a new build.

@@ -22,11 +22,15 @@ export function StatCard({ label, value, detail, note, help, style }: StatCardPr
   return (
     <Card style={[{ gap: spacing.xs, flexGrow: 1, flexBasis: 150 }, style]}>
       <View accessible accessibilityLabel={spoken} style={{ gap: spacing.xs }}>
-        <Text variant="caption" color="textMuted">
+        <Text variant="numeralSm">{value}</Text>
+        <Text variant="overline" color="textMuted">
           {label}
         </Text>
-        <Text variant="title">{value}</Text>
-        {detail ? <Text variant="label">{detail}</Text> : null}
+        {detail ? (
+          <Text variant="caption" color="textMuted">
+            {detail}
+          </Text>
+        ) : null}
         {note ? (
           <Text variant="caption" color="textMuted">
             {note}

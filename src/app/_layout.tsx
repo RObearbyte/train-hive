@@ -14,7 +14,7 @@ import { startPwa } from '@/features/pwa/browser';
 import { useDocumentTitle } from '@/features/shell/hooks/useDocumentTitle';
 import { bindQueryLifecycle, queryClient } from '@/lib/queryClient';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { ErrorState, LoadingState, Screen, useTheme } from '@/ui';
+import { ErrorState, LoadingState, Screen, useAppFonts, useTheme } from '@/ui';
 
 // Keep the native splash up until the session gate knows where to go, so a
 // returning member never sees onboarding flash by.
@@ -102,6 +102,9 @@ function NotConfigured() {
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();
+  // The splash stays up until the bundled fonts are registered (or failed: then the system font shows).
+  const fontsReady = useAppFonts();
+  if (!fontsReady) return null;
 
   return (
     <SafeAreaProvider>

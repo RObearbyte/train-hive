@@ -41,33 +41,17 @@ import {
   deviceTimeZone,
   formatDateTime,
   formatDateTimeRange,
+  formatShortDate,
   isValidTimeZone,
   relativeDayLabel,
+  utcToWallTime,
   zoneCityName,
   zonesDifferAt,
 } from '@/lib/datetime';
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
 import { useNow } from '@/lib/useNow';
-import {
-  Avatar,
-  Banner,
-  Button,
-  Card,
-  Divider,
-  EmptyState,
-  ErrorState,
-  Icon,
-  ListItem,
-  LoadingState,
-  ProgressBar,
-  Screen,
-  StatusBadge,
-  Text,
-  useTheme,
-  type BannerTone,
-  type IconName,
-} from '@/ui';
+import { Avatar, Banner, Button, Card, Divider, EmptyState, ErrorState, Icon, ListItem, LoadingState, ProgressBar, Screen, StatusBadge, Text, useTheme, type BannerTone, type IconName, Hero, Tag } from '@/ui';
 
 const MAPS_PLATFORM: MapsPlatform =
   Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'web';
@@ -167,9 +151,6 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
   const deadlineText = formatDateTime(session.rsvp_deadline, zone);
   const course = courseLine(session);
   const hasMinimum = summary.min !== null;
-  const relativeDay = relativeDayLabel(session.starts_at, zone, now);
-  const device = deviceTimeZone();
-  const showZoneNote = device !== null && zonesDifferAt(session.starts_at, zone, device);
 
   const openMaps = async () => {
     const link = buildMapsLink(session, MAPS_PLATFORM);
@@ -190,13 +171,10 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
 
   return (
     <>
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">{session.title}</Text>
-        <KindChip
-          kind={session.event_kind}
-          subtypeText={subtypeText(session.event_kind, session.event_subtype)}
-        />
-      </View>
+      <KindChip
+        kind={session.event_kind}
+        subtypeText={subtypeText(session.event_kind, session.event_subtype)}
+      />
 
       {/* Will it happen? */}
       <View style={{ gap: spacing.sm }}>
@@ -216,20 +194,47 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
       {isOrganizer ? <AttendanceEntryPoint session={session} now={now} /> : null}
       <MyAttendanceOutcome session={session} myResponse={myResponse} />
 
-      {/* When and where */}
-      <Card style={{ gap: spacing.lg }}>
-        <InfoRow icon="calendar">
-          <Text variant="label">
-            {relativeDay ? `${relativeDay} · ` : ''}
-            {formatDateTimeRange(session.starts_at, session.ends_at, zone)}
+      {/* How many, and am I going? */}
+      <Card style={{ gap: spacing.md }}>
+        <View
+          accessible
+          accessibilityLabel={lines.count}
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: spacing.xs }}
+        >
+          <Text variant="numeral">{summary.going}</Text>
+          <Text variant="cardTitle" style={{ paddingBottom: spacing.xs }}>
+            {summary.max === null ? '' : `/ ${summary.max} `}
+            {hasMinimum ? 'confirmed' : 'going'}
           </Text>
-          {showZoneNote ? (
-            <Text variant="caption" color="textMuted">
-              Shown in {zoneCityName(zone)} time, which differs from this device.
-            </Text>
-          ) : null}
+        </View>
+        {hasMinimum || summary.max !== null ? (
+          <ProgressBar
+            value={summary.going}
+            target={summary.max ?? Math.max(summary.min ?? 0, summary.going)}
+            minimum={summary.min ?? undefined}
+            unit={hasMinimum ? 'confirmed' : 'going'}
+            showText={false}
+          />
+        ) : null}
+        <View style={{ gap: spacing.xxs }}>
+          {lines.need ? <Text color="textMuted">{lines.need}</Text> : null}
+          <Text color="textMuted">
+            {hasMinimum ? `Minimum ${summary.min}` : 'No minimum'}
+            {summary.max === null ? ', no maximum' : `, maximum ${summary.max}`}
+            {lines.spots ? ` (${lines.spots.toLowerCase()})` : ''}
+          </Text>
+        </View>
+        <InfoRow icon="clock">
+          <Text variant="label">
+            {hasMinimum ? 'Answer by' : 'Registration closes'} {deadlineText}
+          </Text>
         </InfoRow>
+        <Divider />
+        <RsvpControl session={session} myResponse={myResponse} now={now} />
+      </Card>
 
+      {/* Where */}
+      <Card style={{ gap: spacing.lg }}>
         <InfoRow icon="map-pin">
           <Text variant="label">{session.location_name}</Text>
           {session.address ? <Text color="textMuted">{session.address}</Text> : null}
@@ -285,35 +290,6 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
         </View>
       ) : null}
 
-      {/* How many, and am I going? */}
-      <Card style={{ gap: spacing.md }}>
-        {hasMinimum || summary.max !== null ? (
-          <ProgressBar
-            value={summary.going}
-            target={summary.max ?? Math.max(summary.min ?? 0, summary.going)}
-            minimum={summary.min ?? undefined}
-            unit={hasMinimum ? 'confirmed' : 'going'}
-            showText={false}
-          />
-        ) : null}
-        <View style={{ gap: spacing.xxs }}>
-          <Text variant="label">{lines.count}</Text>
-          {lines.need ? <Text color="textMuted">{lines.need}</Text> : null}
-          <Text color="textMuted">
-            {hasMinimum ? `Minimum ${summary.min}` : 'No minimum'}
-            {summary.max === null ? ', no maximum' : `, maximum ${summary.max}`}
-            {lines.spots ? ` (${lines.spots.toLowerCase()})` : ''}
-          </Text>
-        </View>
-        <InfoRow icon="clock">
-          <Text variant="label">
-            {hasMinimum ? 'Answer by' : 'Registration closes'} {deadlineText}
-          </Text>
-        </InfoRow>
-        <Divider />
-        <RsvpControl session={session} myResponse={myResponse} now={now} />
-      </Card>
-
       <DiscussionEntry sessionId={session.id} communityId={session.community_id} />
 
       {/* Only when the server says the person can log (or has a log); see WorkoutLogEntry. */}
@@ -329,6 +305,36 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
         />
       ) : null}
     </>
+  );
+}
+
+/** The navy top of the page: when it is, in large figures, under the event's name. */
+function EventHero({ session, now, onBack }: { session: TrainingSession; now: Date; onBack: () => void }) {
+  const zone = isValidTimeZone(session.timezone) ? session.timezone : 'UTC';
+  const relativeDay = relativeDayLabel(session.starts_at, zone, now);
+  const device = deviceTimeZone();
+  const showZoneNote = device !== null && zonesDifferAt(session.starts_at, zone, device);
+
+  return (
+    <Hero
+      title={session.title}
+      onBack={onBack}
+      above={<Tag label={relativeDay ?? formatShortDate(session.starts_at, zone)} />}
+    >
+      <View>
+        <Text variant="numeral" color="onHero">
+          {utcToWallTime(session.starts_at, zone).time}
+        </Text>
+        <Text variant="label" color="onHeroMuted">
+          {formatDateTimeRange(session.starts_at, session.ends_at, zone)}
+        </Text>
+        {showZoneNote ? (
+          <Text variant="caption" color="onHeroMuted">
+            Shown in {zoneCityName(zone)} time, which differs from this device.
+          </Text>
+        ) : null}
+      </View>
+    </Hero>
   );
 }
 
@@ -348,8 +354,10 @@ export default function TrainingDetailsScreen() {
   };
 
   let body;
+  let hero = <Hero title="Event" onBack={goBack} />;
   // An event of a community I am not an active member of is not mine to see.
   if (training.data && roleInCommunity(communities, training.data.community_id) !== null) {
+    hero = <EventHero session={training.data} now={now} onBack={goBack} />;
     body = <TrainingDetails session={training.data} now={now} />;
   } else if (training.isPending) {
     body = <LoadingState message="Loading event" style={{ flex: 1 }} />;
@@ -375,10 +383,7 @@ export default function TrainingDetailsScreen() {
   }
 
   return (
-    <Screen scroll onRefresh={refetch} refreshing={training.isRefetching && !training.isPending}>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-      </View>
+    <Screen hero={hero} scroll onRefresh={refetch} refreshing={training.isRefetching && !training.isPending}>
       {body}
     </Screen>
   );

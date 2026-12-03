@@ -54,7 +54,7 @@ export function QuickInvite() {
 
 function QuickInviteFor({ community, visible }: { community: Community; visible: boolean }) {
   const router = useRouter();
-  const { colors, elevation, spacing } = useTheme();
+  const { fonts, colors, elevation, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const { sidebar } = useLayout();
   const create = useCreateInvitation(community.id);
@@ -126,7 +126,7 @@ function QuickInviteFor({ community, visible }: { community: Community; visible:
           <Icon name="plus" size={22} color="onAccent" />
           <Text
             color="onAccent"
-            style={{ fontSize: 11, lineHeight: 13, fontWeight: '700' }}
+            style={{ fontSize: 11, lineHeight: 13, fontFamily: fonts.textBold }}
           >
             Invite
           </Text>
@@ -193,7 +193,7 @@ function SheetBody({
           <Text variant="caption" color="textMuted">
             Invitation code
           </Text>
-          <Text variant="title" selectable style={{ letterSpacing: 4 }}>
+          <Text variant="numeralSm" selectable style={{ letterSpacing: 4 }}>
             {formatInvitationCode(invitation.code)}
           </Text>
           <Text color="textMuted" align="center">

@@ -6,7 +6,7 @@ import { personalBestsHref, workoutLogHref } from '@/features/notifications/comp
 import type { WorkoutLog } from '@/lib/database.types';
 import { deviceTimeZone, formatDateTime } from '@/lib/datetime';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, Card, Divider, EmptyState, ErrorState, ListItem, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, Divider, EmptyState, ErrorState, ListItem, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { logSummary, logTypeLabel, workoutLogErrorMessage } from '../domain/workoutLog';
 import { useMyWorkoutLogs } from '../hooks/useWorkoutLogs';
@@ -82,17 +82,13 @@ export function MyWorkoutsScreen() {
   }
 
   return (
-    <Screen
+    <Screen hero={<Hero onBack={leave} title="My workouts" />}
       scroll
       onRefresh={() => {
         query.refetch().catch((error: unknown) => reportError('workoutLogs.refresh', error));
       }}
       refreshing={query.isRefetching && !query.isFetchingNextPage}
     >
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={leave} />
-      </View>
-      <Text variant="title">My workouts</Text>
       <Text color="textMuted">Private to you. Organizers never see individual logs.</Text>
       <Button
         label="Personal bests"

@@ -10,9 +10,11 @@ export interface CardProps {
   accessibilityHint?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  /** Orange bar on the left edge: list cards that lead somewhere. */
+  accent?: boolean;
 }
 
-export function Card({ children, onPress, accessibilityLabel, accessibilityHint, testID, style }: CardProps) {
+export function Card({ children, onPress, accessibilityLabel, accessibilityHint, testID, style, accent = false }: CardProps) {
   const { colors, radii, spacing, elevation } = useTheme();
   const base: ViewStyle = {
     backgroundColor: colors.surfaceRaised,
@@ -21,6 +23,7 @@ export function Card({ children, onPress, accessibilityLabel, accessibilityHint,
     borderRadius: radii.lg,
     padding: spacing.lg,
     ...elevation.low,
+    ...(accent ? { borderLeftWidth: 4, borderLeftColor: colors.accent } : null),
   };
 
   if (!onPress) {

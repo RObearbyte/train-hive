@@ -1,8 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
-import { View } from 'react-native';
 
 import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen';
-import { Banner, Button, Text, useTheme } from '@/ui';
+import { Banner, Button, Hero, Text } from '@/ui';
 
 import { maskEmail } from '../domain/emailLinking';
 import { useAccountKind } from '../hooks/useAccountKind';
@@ -17,7 +16,6 @@ import { SecureAccountForm } from './SecureAccountForm';
  */
 export function SecureAccountScreen() {
   const router = useRouter();
-  const { spacing } = useTheme();
   const account = useAccountKind();
 
   const leave = () => {
@@ -28,16 +26,11 @@ export function SecureAccountScreen() {
   const linked = account?.kind === 'linked';
 
   return (
-    <KeyboardScreen>
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title" accessibilityRole="header">
-          Secure your account
-        </Text>
-        <Text color="textMuted">
-          Your account lives only on this phone. Add your email so you can sign in again on another phone, or
-          if you lose this one. We only use it for sign-in codes. It is optional.
-        </Text>
-      </View>
+    <KeyboardScreen hero={<Hero title="Secure your account" />}>
+      <Text color="textMuted">
+        Your account lives only on this phone. Add your email so you can sign in again on another phone, or
+        if you lose this one. We only use it for sign-in codes. It is optional.
+      </Text>
 
       {linked ? (
         <>

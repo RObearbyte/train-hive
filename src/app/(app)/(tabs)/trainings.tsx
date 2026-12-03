@@ -56,19 +56,6 @@ export default function TrainingsScreen() {
 
   const header = (
     <View style={{ gap: spacing.lg }}>
-      <ScreenHeader
-        title="Events"
-        actions={
-          isOrganizer ? (
-            <Button
-              label="New event"
-              icon="plus"
-              size="sm"
-              onPress={() => router.push('/trainings/new')}
-            />
-          ) : undefined
-        }
-      />
       <SegmentedControl
         options={SECTIONS}
         value={section}
@@ -142,7 +129,26 @@ export default function TrainingsScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen padded={false} edges={['top', 'left', 'right']}>
+      <Screen
+        padded={false}
+        edges={['top', 'left', 'right']}
+        hero={
+          <ScreenHeader
+            title="Events"
+            actions={
+              isOrganizer ? (
+                <Button
+                  label="New event"
+                  icon="plus"
+                  size="sm"
+                  variant="accent"
+                  onPress={() => router.push('/trainings/new')}
+                />
+              ) : undefined
+            }
+          />
+        }
+      >
         <FlatList
           data={sessions}
           keyExtractor={(session) => session.id}

@@ -8,7 +8,7 @@ import { KeyboardScreen } from '@/features/onboarding/components/KeyboardScreen'
 import type { WorkoutLog } from '@/lib/database.types';
 import { deviceTimeZone, formatDateTime } from '@/lib/datetime';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, Card, ErrorState, LoadingState, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, ErrorState, Hero, LoadingState, Text, useTheme } from '@/ui';
 
 import { maxEffortErrorMessage, needsMaxEffortQuestion } from '../domain/personalRecords';
 import {
@@ -63,27 +63,18 @@ export function WorkoutLogScreen({ sessionId }: { sessionId: string }) {
     else router.replace('/' as Href);
   };
 
-  const header = (
-    <>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={leave} />
-      </View>
-      <Text variant="title">{query.data?.log ? 'Your workout log' : 'Log your workout'}</Text>
-    </>
-  );
+  const hero = <Hero title={query.data?.log ? 'Your workout log' : 'Log your workout'} onBack={leave} />;
 
   if (query.isPending) {
     return (
-      <KeyboardScreen>
-        {header}
+      <KeyboardScreen hero={hero}>
         <LoadingState message="Loading" style={{ flex: 1 }} />
       </KeyboardScreen>
     );
   }
   if (!query.data) {
     return (
-      <KeyboardScreen>
-        {header}
+      <KeyboardScreen hero={hero}>
         <ErrorState
           message={workoutLogErrorMessage(query.error)}
           onRetry={() => {
@@ -102,8 +93,7 @@ export function WorkoutLogScreen({ sessionId }: { sessionId: string }) {
   const logType = screen.log_type;
 
   return (
-    <KeyboardScreen>
-      {header}
+    <KeyboardScreen hero={hero}>
       <View style={{ gap: spacing.xxs }}>
         <Text variant="heading">{title}</Text>
         <Text color="textMuted">{[logTypeLabel(logType), when].filter(Boolean).join(' · ')}</Text>

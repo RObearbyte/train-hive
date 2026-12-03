@@ -1,5 +1,4 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { EditAnnouncementForm } from '@/features/notifications/components/AnnouncementForm';
@@ -8,7 +7,7 @@ import { announcementHref, announcementsListHref } from '@/features/notification
 import { isValidTimeZone } from '@/lib/datetime';
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Button, EmptyState, ErrorState, LoadingState, Screen } from '@/ui';
+import { EmptyState, ErrorState, LoadingState, Screen, Hero } from '@/ui';
 
 export default function EditAnnouncementScreen() {
   const router = useRouter();
@@ -85,10 +84,7 @@ export default function EditAnnouncementScreen() {
   }
 
   return (
-    <Screen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={toDetails} />
-      </View>
+    <Screen hero={<Hero title="Edit announcement" onBack={toDetails} />}>
       {body}
     </Screen>
   );

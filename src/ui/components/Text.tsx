@@ -1,6 +1,6 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
-import { useTheme, type ColorToken, type TextVariant } from '../theme';
+import { maxFontScale, useTheme, type ColorToken, type TextVariant } from '../theme';
 
 export interface TextProps extends RNTextProps {
   variant?: TextVariant;
@@ -18,11 +18,12 @@ export function Text({
   ...rest
 }: TextProps) {
   const { colors, typography } = useTheme();
-  const isHeading = variant === 'display' || variant === 'title' || variant === 'heading';
+  const isHeading =
+    variant === 'giant' || variant === 'display' || variant === 'title' || variant === 'heading';
   return (
     <RNText
       accessibilityRole={accessibilityRole ?? (isHeading ? 'header' : undefined)}
-      maxFontSizeMultiplier={1.6}
+      maxFontSizeMultiplier={maxFontScale[variant]}
       {...rest}
       style={[typography[variant], { color: colors[color] }, align ? { textAlign: align } : null, style]}
     />

@@ -17,7 +17,7 @@ export interface ProgressBarProps {
 }
 
 export function ProgressBar({ value, target, minimum, unit = 'confirmed', showText = true, style }: ProgressBarProps) {
-  const { colors, radii } = useTheme();
+  const { colors } = useTheme();
   const safeTarget = Math.max(target, 1);
   const pct = Math.min(Math.max(value / safeTarget, 0), 1) * 100;
   const markerPct = minimum === undefined ? undefined : Math.min(Math.max(minimum / safeTarget, 0), 1) * 100;
@@ -47,14 +47,13 @@ export function ProgressBar({ value, target, minimum, unit = 'confirmed', showTe
         </View>
       ) : null}
       <View style={styles.trackWrap}>
-        <View style={[styles.track, { backgroundColor: colors.border, borderRadius: radii.pill }]}>
+        <View style={[styles.track, { backgroundColor: colors.track }]}>
           <View
             style={[
               styles.fill,
               {
                 width: `${pct}%`,
                 backgroundColor: reachedMinimum || minimum === undefined ? colors.primary : colors.info,
-                borderRadius: radii.pill,
               },
             ]}
           />

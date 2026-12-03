@@ -7,7 +7,7 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { formatDateTime, isValidTimeZone } from '@/lib/datetime';
 import { toAppError, userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Banner, Button, Card, EmptyState, ErrorState, LoadingState, Screen, Text, useTheme } from '@/ui';
+import { Banner, Button, Card, EmptyState, ErrorState, LoadingState, Screen, Text, useTheme, Hero } from '@/ui';
 
 import { scheduledNote } from '../domain/presentation';
 import { useAnnouncement } from '../hooks/useActivity';
@@ -47,7 +47,6 @@ export function AnnouncementDetailScreen({ id }: { id: string }) {
     body = (
       <>
         {isOrganizer ? <StatusChip status={announcement.status} /> : null}
-        <Text variant="title">{announcement.title}</Text>
         {published && announcement.published_at ? (
           <Text variant="caption" color="textMuted">
             Published {formatDateTime(announcement.published_at, zone)} ({zone})
@@ -123,10 +122,7 @@ export function AnnouncementDetailScreen({ id }: { id: string }) {
   }
 
   return (
-    <Screen scroll>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={back} />
-      </View>
+    <Screen hero={<Hero title={announcement?.title ?? 'Announcement'} onBack={back} />} scroll>
       {body}
     </Screen>
   );

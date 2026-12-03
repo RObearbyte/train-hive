@@ -8,7 +8,6 @@
     "scheme": "trainhive",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "infoPlist": {}
     },
     "android": {
@@ -40,7 +39,7 @@
         {
           "backgroundColor": "#14263D",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120
         }
       ],
       [

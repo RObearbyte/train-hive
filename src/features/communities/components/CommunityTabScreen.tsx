@@ -46,8 +46,7 @@ export function CommunityTabScreen() {
 
   if (!community || !membership) {
     return (
-      <Screen edges={['top', 'left', 'right']}>
-        <ScreenHeader title="Community" />
+      <Screen hero={<ScreenHeader title="Community" />} edges={['top', 'left', 'right']}>
         {current.error ? (
           <ErrorState
             message={userMessage(current.error.code, current.error.field)}
@@ -69,14 +68,13 @@ export function CommunityTabScreen() {
   return (
     <View style={{ flex: 1 }}>
       <Screen
+        hero={<ScreenHeader title="Community" />}
         scroll
         edges={['top', 'left', 'right']}
         onRefresh={refresh}
         refreshing={current.isRefetching || roster.isRefetching}
         contentContainerStyle={isOrganizer ? { paddingBottom: FAB_CLEARANCE } : undefined}
       >
-        <ScreenHeader title="Community" />
-
         {/* Showing cached data while the latest refresh failed. */}
         {current.error ? (
           <Banner
@@ -88,7 +86,7 @@ export function CommunityTabScreen() {
 
         <Card style={{ gap: spacing.sm }} testID="community-summary">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Text variant="title" accessibilityRole="header" style={{ flex: 1 }}>
+            <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
               {community.name}
             </Text>
             <RoleBadge role={role} />

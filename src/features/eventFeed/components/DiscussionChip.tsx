@@ -13,7 +13,7 @@ import { useDiscussionChip } from '../hooks/useDiscussionChip';
  */
 export function DiscussionChip({ sessionId }: { sessionId: string }) {
   const router = useRouter();
-  const { colors, radii, spacing, minTouchTarget } = useTheme();
+  const { fonts, colors, radii, spacing, minTouchTarget } = useTheme();
   const chip = useDiscussionChip(sessionId);
   if (chip === null) return null;
 
@@ -43,7 +43,7 @@ export function DiscussionChip({ sessionId }: { sessionId: string }) {
       <Text
         variant="caption"
         color={chip.unread ? 'onAccent' : 'textMuted'}
-        style={{ fontWeight: '700' }}
+        style={{ fontFamily: fonts.textBold }}
       >
         {chip.text}
       </Text>

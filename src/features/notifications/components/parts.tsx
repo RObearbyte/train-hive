@@ -30,7 +30,7 @@ const CHIP: Record<AnnouncementStatus, { icon: IconName; fg: ColorToken; bg: Col
 
 /** Glyph plus label, never colour alone. */
 export function StatusChip({ status }: { status: AnnouncementStatus }) {
-  const { colors, radii, spacing } = useTheme();
+  const { fonts, colors, radii, spacing } = useTheme();
   const chip = CHIP[status];
   return (
     <View
@@ -48,7 +48,7 @@ export function StatusChip({ status }: { status: AnnouncementStatus }) {
       }}
     >
       <Icon name={chip.icon} size={14} color={chip.fg} />
-      <Text variant="caption" color="text" style={{ fontWeight: '700' }}>
+      <Text variant="caption" color="text" style={{ fontFamily: fonts.textBold }}>
         {ANNOUNCEMENT_STATUS_LABEL[status]}
       </Text>
     </View>

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
 
 import { userMessage } from '@/lib/errors';
-import { Banner, Button, Text, TextField, useTheme } from '@/ui';
+import { Banner, Button, Hero, Text, TextField, useTheme } from '@/ui';
 
 import {
   formatInvitationCode,
@@ -24,7 +23,7 @@ const FORMAT_HINT =
 /** Step 1 of joining a community: the invitation code. Shared by onboarding and "Join another community". */
 export function InvitationCodeScreen({ flow }: { flow: AddCommunityFlow }) {
   const navigation = useFlowNavigation(flow);
-  const { spacing } = useTheme();
+  const { fonts } = useTheme();
   const { invitation, setInvitation } = useOnboarding();
   const preview = usePreviewInvitation();
 
@@ -79,23 +78,16 @@ export function InvitationCodeScreen({ flow }: { flow: AddCommunityFlow }) {
     preview.error && !isInvitationCodeProblem(preview.error.code) ? preview.error : null;
 
   return (
-    <KeyboardScreen>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="sm"
-          icon="chevron-left"
-          onPress={navigation.back}
-          disabled={preview.isPending}
+    <KeyboardScreen
+      hero={
+        <Hero
+          title="Enter your invitation code"
+          subtitle="Your organizer shares a code to let you into the community."
+          onBack={navigation.back}
+          backDisabled={preview.isPending}
         />
-      </View>
-
-      <View style={{ gap: spacing.sm }}>
-        <Text variant="title">Enter your invitation code</Text>
-        <Text color="textMuted">Your organizer shares a code to let you into the community.</Text>
-      </View>
-
+      }
+    >
       {bannerError ? (
         <Banner
           tone={bannerError.code === 'rate_limited' ? 'warning' : 'error'}
@@ -124,6 +116,12 @@ export function InvitationCodeScreen({ flow }: { flow: AddCommunityFlow }) {
         autoFocus
         returnKeyType="go"
         onSubmitEditing={check}
+        style={{
+          fontFamily: fonts.displayHeavy,
+          fontSize: 28,
+          letterSpacing: 4,
+          textAlign: 'center',
+        }}
         testID="invitation-code-input"
       />
 

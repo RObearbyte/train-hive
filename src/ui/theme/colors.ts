@@ -37,12 +37,15 @@ export type ColorToken =
   | 'overlay'
   | 'hero'
   | 'onHero'
-  | 'onHeroMuted';
+  | 'onHeroMuted'
+  | 'heroAccent'
+  | 'accentText'
+  | 'track';
 
 export type ColorPalette = Record<ColorToken, string>;
 
 export const lightColors: ColorPalette = {
-  background: '#F5F7F8',
+  background: '#EEF1F4',
   surface: '#FFFFFF',
   surfaceRaised: '#FFFFFF',
   border: '#D3DBE2',
@@ -68,12 +71,15 @@ export const lightColors: ColorPalette = {
   hero: '#14263D', // Midnight Navy brand surface (welcome)
   onHero: '#F5F7F8', // Arctic White
   onHeroMuted: '#E8D8B8', // Warm Sand
+  heroAccent: '#F47735', // Ember Orange on the navy hero
+  accentText: '#9A3F0B', // orange as text on light surfaces
+  track: '#D3DBE2', // progress bar track
 };
 
 export const darkColors: ColorPalette = {
-  background: '#0D1A2B',
-  surface: '#14263D',
-  surfaceRaised: '#1C3350',
+  background: '#08111D',
+  surface: '#101F33',
+  surfaceRaised: '#172B45',
   border: '#2B4561',
   borderStrong: '#8496AA',
   text: '#F5F7F8',
@@ -97,4 +103,7 @@ export const darkColors: ColorPalette = {
   hero: '#14263D',
   onHero: '#F5F7F8',
   onHeroMuted: '#E8D8B8',
+  heroAccent: '#F47735',
+  accentText: '#F47735',
+  track: '#2B4561',
 };

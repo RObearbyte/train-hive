@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import type { EventKind, TrainingSession } from '@/lib/database.types';
-import { Button, Screen, Text, useTheme } from '@/ui';
+import { Button, Screen, Hero } from '@/ui';
 
 import { defaultSubtype, kindInfo } from '../domain/events';
 import { useSubtypeOptions } from '../hooks/useTrainings';
@@ -32,19 +31,20 @@ function SubtypeStep({
   onBack: () => void;
   onContinue: (subtype: string) => void;
 }) {
-  const { spacing } = useTheme();
   const [subtype, setSubtype] = useState(initial);
   const options = useSubtypeOptions(kind, subtype);
   const info = kindInfo(kind);
   return (
-    <Screen scroll>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={onBack} />
-      </View>
-      <View style={{ gap: spacing.xs }}>
-        <Text variant="title">{`New ${info.label.toLowerCase()}`}</Text>
-        <Text color="textMuted">Which type of {info.label.toLowerCase()} is it?</Text>
-      </View>
+    <Screen
+      hero={
+        <Hero
+          title={`New ${info.label.toLowerCase()}`}
+          subtitle={`Which type of ${info.label.toLowerCase()} is it?`}
+          onBack={onBack}
+        />
+      }
+      scroll
+    >
       <SubtypePicker label="Type" options={options} value={subtype} onChange={setSubtype} />
       <Button label="Continue" size="lg" fullWidth onPress={() => onContinue(subtype)} />
     </Screen>
@@ -56,7 +56,6 @@ function SubtypeStep({
  * Back goes one step up; from the first step it leaves the flow.
  */
 export function CreateEventFlow({ communityId, timezone, onSaved, onClose }: CreateEventFlowProps) {
-  const { spacing } = useTheme();
   const [step, setStep] = useState<Step>({ name: 'kind' });
 
   if (step.name === 'form') {
@@ -84,14 +83,7 @@ export function CreateEventFlow({ communityId, timezone, onSaved, onClose }: Cre
   }
 
   return (
-    <Screen scroll>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={onClose} />
-      </View>
-      <View style={{ gap: spacing.xs }}>
-        <Text variant="title">New event</Text>
-        <Text color="textMuted">What kind of event do you want to create?</Text>
-      </View>
+    <Screen hero={<Hero title="New event" subtitle="What kind of event do you want to create?" onBack={onClose} />} scroll>
       <KindPicker onPick={(kind) => setStep({ name: 'subtype', kind })} />
     </Screen>
   );

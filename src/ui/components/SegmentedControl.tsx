@@ -25,11 +25,13 @@ export function SegmentedControl<T extends string>({
   style,
 }: SegmentedControlProps<T>) {
   const { colors, radii, minTouchTarget } = useTheme();
+  // With many options each segment is as wide as its word needs, in slightly smaller type.
+  const crowded = options.length > 4;
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.row, { backgroundColor: colors.border, borderRadius: radii.md }, style]}
+      style={[styles.row, { borderColor: colors.borderStrong, borderRadius: radii.md }, style]}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -42,18 +44,17 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
+              crowded && styles.crowdedSegment,
               {
                 minHeight: minTouchTarget,
-                borderRadius: radii.md - 2,
-                backgroundColor: selected ? colors.surfaceRaised : 'transparent',
-                borderColor: selected ? colors.borderStrong : 'transparent',
+                backgroundColor: selected ? colors.primary : 'transparent',
               },
             ]}
           >
             <Text
-              variant="label"
-              color={selected ? 'text' : 'textMuted'}
-              style={selected ? styles.selectedText : null}
+              variant="button"
+              color={selected ? 'onPrimary' : 'text'}
+              style={crowded ? styles.crowdedLabel : styles.label}
               // A label never breaks across lines ("Training / s"): it shrinks a little instead.
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -69,7 +70,9 @@ export function SegmentedControl<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', padding: 3, gap: 3 },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1, paddingHorizontal: 4 },
-  selectedText: { fontWeight: '800' },
+  row: { flexDirection: 'row', borderWidth: 1.5, overflow: 'hidden' },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  label: { fontSize: 17, lineHeight: 22 },
+  crowdedSegment: { flexBasis: 'auto', paddingHorizontal: 2 },
+  crowdedLabel: { fontSize: 15, lineHeight: 20 },
 });

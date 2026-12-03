@@ -11,7 +11,7 @@ import type { Announcement } from '@/lib/database.types';
 import { utcToWallTime } from '@/lib/datetime';
 import { userMessage, type AppError } from '@/lib/errors';
 import { readClock, useNow } from '@/lib/useNow';
-import { Banner, Button, Screen, SegmentedControl, Text, TextField, useTheme } from '@/ui';
+import { Banner, Button, Screen, SegmentedControl, Text, TextField, useTheme, Hero } from '@/ui';
 
 import type { AnnouncementPayload } from '../api/announcements';
 import {
@@ -134,17 +134,12 @@ function AnnouncementFormView({
       behavior={Platform.OS === 'web' ? undefined : 'padding'}
     >
       <Stack.Screen options={{ gestureEnabled: !isDirty }} />
-      <Screen padded={false}>
+      <Screen padded={false} hero={<Hero title={heading} onBack={leave} />}>
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={{ alignItems: 'flex-start' }}>
-            <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={leave} />
-          </View>
-          <Text variant="title">{heading}</Text>
-
           <Controller
             control={control}
             name="title"

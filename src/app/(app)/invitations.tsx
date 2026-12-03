@@ -1,13 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, useRouter, type Href } from 'expo-router';
-import { View } from 'react-native';
 
 import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
 import { InvitationsManager } from '@/features/invitations/components/InvitationsManager';
 import { invitationKeys } from '@/features/invitations/hooks/useInvitations';
 import { userMessage } from '@/lib/errors';
 import { reportError } from '@/lib/logger';
-import { Button, ErrorState, LoadingState, Screen, Text } from '@/ui';
+import { ErrorState, LoadingState, Screen, Hero } from '@/ui';
 
 export default function InvitationsScreen() {
   const router = useRouter();
@@ -45,11 +44,7 @@ export default function InvitationsScreen() {
   }
 
   return (
-    <Screen scroll onRefresh={refresh} refreshing={current.isRefetching}>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button label="Back" variant="ghost" size="sm" icon="chevron-left" onPress={goBack} />
-      </View>
-      <Text variant="title">Invitations</Text>
+    <Screen hero={<Hero onBack={goBack} title="Invitations" />} scroll onRefresh={refresh} refreshing={current.isRefetching}>
       {body}
     </Screen>
   );
