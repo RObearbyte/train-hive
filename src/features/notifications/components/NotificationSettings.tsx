@@ -1,4 +1,4 @@
-import { Switch, View } from 'react-native';
+import { Platform, Switch, View } from 'react-native';
 
 import { userMessage } from '@/lib/errors';
 import { Banner, Card, Divider, ErrorState, LoadingState, Text, useTheme } from '@/ui';
@@ -74,7 +74,7 @@ function ToggleRow({
 export function NotificationSettings() {
   const { spacing } = useTheme();
   const push = usePush();
-  const view = pushStateView(push.kind);
+  const view = pushStateView(push.kind, Platform.OS);
   const preferences = useNotificationPreferences();
   const save = useSetNotificationPreferences();
   const { prefs } = preferences;

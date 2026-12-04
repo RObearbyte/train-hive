@@ -248,6 +248,8 @@ Unread notifications: `select count(*) from notifications where community_id = �
 `get_notification_preferences() → notification_preferences` — defaults (all true, `updated_at` null) when never set.
 `set_notification_preferences(p_push_enabled, p_training_reminders, p_announcements, p_training_updates boolean default null) → notification_preferences` — null keeps a value. `not_a_member` without a profile.
 
+Web push (migration `20261206000100_web_push.sql`): with `p_platform = 'web'` the token may also be a browser subscription, `webpush:<p256dh 87>:<auth 22>:<endpoint>` (base64url keys, at most 700 characters, endpoint only on the push services of Google, Mozilla, Apple or Microsoft). Anything else is `validation_failed:token`. The dispatcher sends these itself (RFC 8291 / 8292); 404 or 410 from the push service invalidates the token.
+
 When push permission is denied on the device the app registers no token; every notification still exists in-app and the dispatcher completes its job as `skipped` (`no_tokens`).
 
 ## Scheduled (service_role only; pg_cron when available, same guarded pattern as the finalizer)

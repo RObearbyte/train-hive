@@ -9,7 +9,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { useSession } from '@/features/community/hooks/SessionProvider';
 import { recordConsent } from '@/features/legal/api/consents';
@@ -117,8 +117,9 @@ async function loadPermission(
  * Privacy settings stops registration and the server deletes the tokens).
  *
  * Mounted inside `(app)`, so the profile exists (`register_push_token` needs
- * it). Nothing here touches the native module on web or in Expo Go on
- * Android, where remote push cannot work.
+ * it). The web build talks to the browser instead (`pushNative.web.ts`);
+ * nothing is touched where push cannot work (Expo Go on Android, a browser
+ * without push).
  */
 export function PushProvider({ children }: { children: ReactNode }) {
   const env = readPushEnvironment();
@@ -206,23 +207,30 @@ export function PushProvider({ children }: { children: ReactNode }) {
     };
   }, [nativeAvailable, granted, consentGranted]);
 
-  const requestPermissionStep = async () => {
-    if (!nativeAvailable) return;
+  const requestPermissionStep = async (): Promise<PermissionInfo | null> => {
+    if (!nativeAvailable) return null;
     try {
       const current = await readPermission();
       if (current.permission === 'denied' && !current.canAskAgain) {
+        setPermission(current);
         await openSystemSettings();
-        return;
+        return current;
       }
-      setPermission(await requestPermission());
+      const answer = await requestPermission();
+      setPermission(answer);
+      return answer;
     } catch (error) {
       reportError('push.enable', error);
+      return null;
     }
   };
 
   const enable = async () => {
     if (!nativeAvailable) return;
     setEnableError(null);
+    // A browser only asks straight from the tap, so there the question comes before saving the consent.
+    const askFirst = Platform.OS === 'web';
+    if (askFirst && (await requestPermissionStep())?.permission !== 'granted') return;
     if (consent !== true) {
       try {
         const event = await recordConsent('push_notifications');
@@ -237,7 +245,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
         return;
       }
     }
-    await requestPermissionStep();
+    if (!askFirst) await requestPermissionStep();
   };
 
   // The first-launch screen's "turn on notifications" tick: act on it once, as soon as the account
@@ -271,7 +279,9 @@ export function PushProvider({ children }: { children: ReactNode }) {
     kind,
     showPrompt: shouldOfferPrompt(kind, dismissed !== false),
     enable,
-    requestPermission: requestPermissionStep,
+    requestPermission: async () => {
+      await requestPermissionStep();
+    },
     enableError,
     dismissPrompt,
     retry: () => register('retry'),

@@ -20,8 +20,19 @@
  * may push the same notification again. Expo has no idempotency key; the app can dedupe on
  * `data.notificationId`.
  *
+ * Tokens starting with `webpush:` are browser subscriptions of the web app: each gets its own
+ * encrypted request to that browser's push service (webpush.ts), before the Expo requests.
+ *
  * Nothing here logs or stores a push token or a payload: only counts and error codes.
  */
+
+import {
+  WEB_PUSH_PREFIX,
+  buildWebPushRequest,
+  parseWebToken,
+  type VapidKeys,
+  type WebFetchLike,
+} from './webpush.ts';
 
 export const EXPO_SEND_URL = 'https://exp.host/--/api/v2/push/send';
 export const MAX_MESSAGES_PER_REQUEST = 100;
@@ -101,6 +112,8 @@ export interface DispatchOptions {
   hardDeadlineMs?: number;
   /** See DEFAULT_MAX_EXPO_REQUESTS. */
   maxExpoRequests?: number;
+  /** Web push; without it (no VAPID keys configured) browser subscriptions cannot be served. */
+  webPush?: { keys: VapidKeys; fetch: WebFetchLike };
   now?: () => number;
   log?: Logger;
 }
@@ -111,7 +124,7 @@ export interface DispatchSummary {
   skipped: number;
   failed: number;
   dead: number;
-  /** Messages (one per token) Expo accepted. */
+  /** Messages (one per token) Expo or a browser's push service accepted. */
   messagesOk: number;
   tokensInvalidated: number;
   expoRequests: number;
@@ -318,6 +331,53 @@ async function sendChunk(messages: ExpoMessage[], opts: DispatchOptions, nowMs: 
   }
 }
 
+// ---- Browser subscriptions ---------------------------------------------------------------
+
+const WEB_PUSH_PARALLEL = 10;
+
+/** One request to a browser's push service; never throws. */
+async function sendWeb(job: ClaimedJob, token: string, opts: DispatchOptions, nowMs: number): Promise<Outcome> {
+  const subscription = parseWebToken(token);
+  if (!subscription) return { type: 'permanent', code: 'WebPushBadSubscription' };
+  if (!opts.webPush) return { type: 'permanent', code: 'WebPushNotConfigured' };
+  const { data, title, body, badge, ttl } = buildMessage(job, token, nowMs);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  try {
+    const request = await buildWebPushRequest(
+      subscription,
+      JSON.stringify({ title, body, badge, data }),
+      ttl,
+      opts.webPush.keys,
+      nowMs,
+    );
+    const res = await opts.webPush.fetch(request.url, {
+      method: 'POST',
+      headers: request.headers,
+      body: request.body,
+      signal: controller.signal,
+      redirect: 'error',
+    });
+    if (res.status >= 200 && res.status < 300) return { type: 'ok' };
+    // The browser dropped the subscription.
+    if (res.status === 404 || res.status === 410) return { type: 'not_registered' };
+    // 401 / 403 are our keys: retry, so that fixing the secrets recovers the queue.
+    if (res.status === 429 || res.status >= 500 || res.status === 401 || res.status === 403) {
+      return {
+        type: 'transient',
+        code: `WebPush_${res.status}`,
+        retryAfter: parseRetryAfter(res.headers.get('retry-after'), nowMs),
+      };
+    }
+    return { type: 'permanent', code: `WebPush_${res.status}` };
+  } catch (error) {
+    const aborted = error instanceof Error && error.name === 'AbortError';
+    return { type: 'transient', code: aborted ? 'WebPushTimeout' : 'WebPushNetworkError', retryAfter: null };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ---- The run -----------------------------------------------------------------------------
 
 const defaultLog: Logger = (event, fields) => {
@@ -479,7 +539,10 @@ export async function dispatchNotifications(opts: DispatchOptions): Promise<Disp
     const chunks: Entry[][] = [];
     let current: Entry[] = [];
     for (const state of states) {
-      const entries = state.job.tokens.map((token) => ({ state, token, message: buildMessage(state.job, token, nowMs) }));
+      const entries = state.job.tokens
+        .filter((token) => !token.startsWith(WEB_PUSH_PREFIX))
+        .map((token) => ({ state, token, message: buildMessage(state.job, token, nowMs) }));
+      if (entries.length === 0) continue;
       if (current.length > 0 && current.length + entries.length > MAX_MESSAGES_PER_REQUEST) {
         chunks.push(current);
         current = [];
@@ -495,6 +558,48 @@ export async function dispatchNotifications(opts: DispatchOptions): Promise<Disp
     if (current.length > 0) chunks.push(current);
 
     let troubled = false;
+
+    const record = (s: JobState, token: string, outcome: Outcome): void => {
+      s.pending--;
+      if (outcome.type === 'ok') {
+        s.ok++;
+        summary.messagesOk++;
+      } else if (outcome.type === 'not_registered') {
+        s.notRegistered.push(token);
+      } else if (outcome.type === 'transient') {
+        if (outcome.code === 'Deferred') s.deferred = true;
+        s.transient.push({ code: outcome.code, retryAfter: outcome.retryAfter });
+      } else {
+        s.permanent.push(outcome.code);
+      }
+    };
+
+    // Browser subscriptions first, a few at a time; a job without Expo tokens is finished here.
+    const web = states.flatMap((state) =>
+      state.job.tokens.filter((token) => token.startsWith(WEB_PUSH_PREFIX)).map((token) => ({ state, token })),
+    );
+    for (let at = 0; at < web.length; at += WEB_PUSH_PARALLEL) {
+      const group = web.slice(at, at + WEB_PUSH_PARALLEL);
+      const outcomes = await Promise.all(
+        group.map(({ state, token }): Promise<Outcome> | Outcome =>
+          elapsed() >= hardDeadlineMs
+            ? { type: 'transient', code: 'Deferred', retryAfter: 0 }
+            : sendWeb(state.job, token, opts, now()),
+        ),
+      );
+      const gone = group.filter((_, i) => outcomes[i].type === 'not_registered');
+      const recorded = await invalidate([...new Set(gone.map((e) => e.token))], 'DeviceNotRegistered');
+      if (!recorded) for (const e of gone) e.state.invalidationFailed = true;
+      group.forEach(({ state, token }, i) => record(state, token, outcomes[i]));
+      const counts: Record<string, number> = {};
+      for (const o of outcomes) {
+        const key = o.type === 'ok' || o.type === 'not_registered' ? o.type : o.code;
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
+      log('web_push', { messages: group.length, ...counts });
+      for (const s of new Set(group.map((e) => e.state))) if (s.pending === 0) await finish(s);
+    }
+
     for (const chunk of chunks) {
       const { outcomes, transient } = await deliver(chunk.map((e) => e.message));
       troubled ||= transient;
@@ -503,23 +608,9 @@ export async function dispatchNotifications(opts: DispatchOptions): Promise<Disp
       const rejected: Entry[] = [];
       chunk.forEach((entry, k) => {
         const outcome = outcomes[k];
-        const s = entry.state;
-        s.pending--;
-        if (outcome.type === 'ok') {
-          s.ok++;
-          summary.messagesOk++;
-        } else if (outcome.type === 'not_registered') {
-          s.notRegistered.push(entry.token);
-          notRegistered.push(entry);
-        } else if (outcome.type === 'transient') {
-          if (outcome.code === 'Deferred') s.deferred = true;
-          s.transient.push({ code: outcome.code, retryAfter: outcome.retryAfter });
-        } else if (outcome.type === 'permanent') {
-          s.permanent.push(outcome.code);
-        } else {
-          s.permanent.push(outcome.code);
-          rejected.push(entry);
-        }
+        record(entry.state, entry.token, outcome);
+        if (outcome.type === 'not_registered') notRegistered.push(entry);
+        else if (outcome.type === 'rejected') rejected.push(entry);
       });
 
       // Invalidate dead tokens before completing, so even if completion fails they are never

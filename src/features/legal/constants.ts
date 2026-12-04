@@ -91,6 +91,8 @@ export type LegalFeatures = {
   accountLinking: boolean;
   /** "Continue with Google" to add to or sign in to an account (needs `accountLinking`). */
   googleSignIn: boolean;
+  /** Push notifications in the web app, through the push service of the member's browser. */
+  webPush: boolean;
 };
 
 export const FEATURES: LegalFeatures = {
@@ -100,4 +102,5 @@ export const FEATURES: LegalFeatures = {
   eventPosts: true,
   accountLinking: true,
   googleSignIn: true,
+  webPush: true,
 };

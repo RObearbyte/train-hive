@@ -6,6 +6,8 @@
  * server whatever the push state is.
  */
 
+import type { WebPushSupport } from './webPush';
+
 export type PushPermission = 'granted' | 'denied' | 'undetermined';
 export type PushRegistration = 'idle' | 'registering' | 'registered' | 'failed';
 
@@ -15,6 +17,8 @@ export type PushEnvironment = {
   isExpoGo: boolean;
   /** An EAS project id is configured (`extra.eas.projectId` / `easConfig`). */
   hasProjectId: boolean;
+  /** Web only: what this browser can do (`hasProjectId` then means the build has a VAPID key). */
+  web?: WebPushSupport;
 };
 
 export type PushStateInput = {
@@ -33,6 +37,7 @@ export type PushStateInput = {
 
 export type PushStateKind =
   | 'unsupported_platform'
+  | 'needs_install'
   | 'unsupported_expo_go'
   | 'not_configured'
   | 'checking'
@@ -46,11 +51,16 @@ export type PushStateKind =
 
 export function derivePushState(input: PushStateInput): PushStateKind {
   const { env } = input;
-  if (env.platform !== 'ios' && env.platform !== 'android') return 'unsupported_platform';
+  if (env.platform === 'web') {
+    if (env.web === 'needs_install') return env.hasProjectId ? 'needs_install' : 'not_configured';
+    if (env.web !== 'ok') return 'unsupported_platform';
+  } else if (env.platform !== 'ios' && env.platform !== 'android') return 'unsupported_platform';
   // Remote push was removed from Expo Go on Android (SDK 53+); iOS Expo Go still has it.
   if (env.platform === 'android' && env.isExpoGo) return 'unsupported_expo_go';
   if (!env.hasProjectId) return 'not_configured';
   if (input.permission === null || input.consent === null) return 'checking';
+  // A blocked browser cannot be asked again, so "turn on" would do nothing, consent or not.
+  if (env.platform === 'web' && input.permission === 'denied') return 'denied_blocked';
   // No consent (never given, or withdrawn): nothing is registered. The system permission is irrelevant until they agree.
   if (!input.consent) return input.permission === 'undetermined' ? 'can_enable' : 'consent_needed';
   if (input.permission === 'undetermined') return 'can_enable';
@@ -68,10 +78,11 @@ export function derivePushState(input: PushStateInput): PushStateKind {
 }
 
 /**
- * The native notification stack may be used at all: a phone or tablet build (not web, not Expo Go on
- * Android) with a push project.
+ * Push can be used at all: a phone or tablet build (not Expo Go on Android) with a push project, or
+ * a browser that supports it in a web build with a VAPID key.
  */
 export function isPushNativeAvailable(env: PushEnvironment): boolean {
+  if (env.platform === 'web') return env.web === 'ok' && env.hasProjectId;
   return (
     (env.platform === 'ios' || env.platform === 'android') &&
     !(env.platform === 'android' && env.isExpoGo) &&
@@ -102,6 +113,14 @@ const VIEWS: Record<PushStateKind, PushStateView> = {
     title: 'Push notifications are available in the mobile app',
     description:
       'Announcements and notifications still appear here, in notifications (bell icon).',
+    tone: 'info',
+    action: null,
+    actionLabel: null,
+  },
+  needs_install: {
+    title: 'Add TrainHive to your Home Screen first',
+    description:
+      'On iPhone and iPad, notifications work in the installed app: in Safari tap Share, then Add to Home Screen, and open TrainHive from there. Everything is still in notifications (bell icon).',
     tone: 'info',
     action: null,
     actionLabel: null,
@@ -184,6 +203,25 @@ const VIEWS: Record<PushStateKind, PushStateView> = {
   },
 };
 
-export function pushStateView(kind: PushStateKind): PushStateView {
-  return VIEWS[kind];
+/** Where the web app needs other words than a phone. */
+const WEB_VIEWS: Partial<Record<PushStateKind, PushStateView>> = {
+  unsupported_platform: { ...VIEWS.unsupported_platform, title: 'This browser cannot receive push notifications' },
+  not_configured: {
+    ...VIEWS.not_configured,
+    description:
+      'This version of the web app cannot send push notifications yet. Your notifications are still saved in notifications (bell icon).',
+    tone: 'info',
+  },
+  denied_blocked: {
+    title: 'Notifications are blocked in this browser',
+    description:
+      'To get push notifications, allow notifications for this site in your browser or app settings, then come back. You can still read everything in notifications (bell icon).',
+    tone: 'warning',
+    action: null,
+    actionLabel: null,
+  },
+};
+
+export function pushStateView(kind: PushStateKind, platform?: PushEnvironment['platform']): PushStateView {
+  return (platform === 'web' ? WEB_VIEWS[kind] : undefined) ?? VIEWS[kind];
 }

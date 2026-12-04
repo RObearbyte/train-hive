@@ -111,7 +111,8 @@ TrainHive signs in anonymously today, so nothing breaks without this, but email 
 - **Install:** Chrome, Edge and Samsung Internet show an **Install TrainHive** card (welcome screen and Profile). iPhone and iPad show the steps instead: Safari, Share, Add to Home Screen. The home screen app on iOS may not share the sign-in with Safari: install before joining, or add an email to the account first.
 - **Service worker (`public/sw.js`):** keeps copies of the app's own scripts, fonts and images and shows `offline.html` when a page cannot be loaded. It never stores backend responses. Pages come from the network first, so an upload is picked up on the next load. If you change what the worker caches, bump `CACHE` in the file.
 - **Icons:** `public/icons/`, `public/icon.png` and the favicons are exports of `assets/brand/trainhive-mark.svg`. The Android and iOS app icons and the splash image (`assets/images/`) come from the same mark.
-- **Not included:** web push notifications, and using the app without a connection.
+- **Push notifications:** the same service worker shows them once the keys are set up (docs/WEB_PUSH_SETUP.md; `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in the build).
+- **Not included:** using the app without a connection.
 - The service worker is registered only in the built app, not under `npx expo start`. The browser pane inside the Claude desktop app cannot register it; use Chrome or Edge to check.
 
 ## 7. Try it on a phone

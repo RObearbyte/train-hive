@@ -169,7 +169,7 @@ Read these first; each one names the owner actions it needs. All are drafts and 
 - Web and phone are separate identities until the member adds an email and signs in with it on the other device (the web and the phone then share one account).
 - The email cannot be removed on its own (Supabase limitation); deleting the account removes it. The data download does not list the email yet.
 - Codes expire after one hour by default and the built-in Supabase mail sender only delivers a few emails per hour: set up your own SMTP first.
-- Web has no push notifications.
+- Web push needs its own keys and setup (docs/WEB_PUSH_SETUP.md); not yet tried against a real browser push service.
 - Two organizers editing the same **training** at once can overwrite each other (communities are protected).
 - Delivery receipts for push are not tracked.
 - The organizer's per-member statistics list caps at 500 members.

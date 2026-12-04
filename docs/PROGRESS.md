@@ -248,3 +248,9 @@ Make the web build a first-class way to use TrainHive: responsive desktop layout
 - "Continue with Google" is now also on the welcome screen; an account with no community is told to join with an invitation code. Sign-in itself was built earlier and still needs the owner's Google Cloud and Supabase setup (docs/GOOGLE_SIGN_IN_SETUP.md).
 - Verified: typecheck and lint clean; `npx vitest run src` 2041/2041; web build against the local stand-in backend at 1280 px (welcome, Home, Events, event details, Profile) and Home at 360 px.
 - NOT verified: Google sign-in against Google or the hosted project (including the "signed in, no community" message), dark theme of the new wide layouts, widths between 900 and 1100 px, Android or iOS.
+
+## 2026-12-04 — Web push for the installed web app
+- Browser notifications: subscription stored as a `web` token (migration `20261206000100_web_push.sql`), dispatcher encrypts and signs them itself (`webpush.ts`, RFC 8291 / 8292, no new package), service worker shows them and opens the right screen on tap; consent, sign-out and clean-up work as on phones. iPhone and iPad are told to add the app to the Home Screen first. Privacy text mentions the browsers' push services.
+- Owner setup required: docs/WEB_PUSH_SETUP.md (VAPID keys, `db push`, function secrets and deploy, web build variable). Without it nothing changes except the wording in the web app.
+- Verified: typecheck and lint clean; full `npm test` 181 of 182 files, 3719 passed, the only 3 failures in the untracked local `supabase/tests/qa-q9.test.ts` (afterwards one rule for blocked browsers was added and `src/features/notifications` rerun, 186/186). Encryption reproduces the RFC 8291 example. Web build against the local stand-in: the blocked-browser message, and a start address carrying a notification opens its event.
+- NOT verified: a real browser push service, a real phone or iPhone, the hosted project, the deployed Edge Function under Deno.

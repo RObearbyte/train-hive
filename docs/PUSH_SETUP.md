@@ -10,6 +10,8 @@ Prerequisite: the project setup in `docs/SUPABASE_SETUP.md` is done (in particul
 
 You need: a Windows PC with Node.js, the Supabase project already linked (`npx supabase@latest link`), an Android phone with USB debugging or the ability to install an APK, and a Google account.
 
+The web app's push notifications need a few extra steps: docs/WEB_PUSH_SETUP.md.
+
 ## 1. Expo account and EAS project
 
 ```powershell

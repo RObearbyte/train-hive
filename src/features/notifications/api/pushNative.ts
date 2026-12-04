@@ -1,8 +1,8 @@
 /**
  * The only file that talks to the device's notification stack
- * (`expo-notifications`, `expo-device`). Everything here is native-only: on
- * web and in Expo Go on Android the callers never reach it (see
- * `derivePushState`), so no native call is attempted where it cannot work.
+ * (`expo-notifications`, `expo-device`). Everything here is native-only: the web
+ * build uses `pushNative.web.ts` instead, and in Expo Go on Android the callers
+ * never reach it (see `derivePushState`).
  *
  * Docs: https://docs.expo.dev/versions/v58.0.0/sdk/notifications/
  */
@@ -108,6 +108,14 @@ export async function fetchExpoPushToken(projectId: string): Promise<string> {
   const token = await Notifications.getExpoPushTokenAsync({ projectId });
   return token.data;
 }
+
+/** This installation's token as the server knows it, for removing it. */
+export function currentPushToken(projectId: string): Promise<string | null> {
+  return fetchExpoPushToken(projectId);
+}
+
+/** Nothing to undo on the device itself (the web build ends the browser subscription here). */
+export async function forgetPushDevice(): Promise<void> {}
 
 /** The listener receives the new native device token (used as an identity, not sent anywhere). */
 export function onPushTokenChanged(listener: (deviceToken: string) => void): () => void {

@@ -6,7 +6,8 @@
  * the only gate: deploy with `--no-verify-jwt` (the caller is the database, not a user, and
  * the service key is never accepted from the request). Thin handler: all logic is in dispatch.ts.
  *
- * Secrets (supabase secrets set): DISPATCH_SECRET, EXPO_ACCESS_TOKEN (optional).
+ * Secrets (supabase secrets set): DISPATCH_SECRET, EXPO_ACCESS_TOKEN (optional), and for web push
+ * VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (docs/WEB_PUSH_SETUP.md).
  * SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
@@ -62,6 +63,17 @@ Deno.serve(async (req) => {
     },
   };
 
+  const vapidPublic = Deno.env.get('VAPID_PUBLIC_KEY');
+  const vapidPrivate = Deno.env.get('VAPID_PRIVATE_KEY');
+  const vapidSubject = Deno.env.get('VAPID_SUBJECT');
+  const webPush =
+    vapidPublic && vapidPrivate && vapidSubject
+      ? {
+          keys: { publicKey: vapidPublic, privateKey: vapidPrivate, subject: vapidSubject },
+          fetch: (u: string, init: RequestInit) => fetch(u, init),
+        }
+      : undefined;
+
   try {
     const summary = await dispatchNotifications({
       rpc,
@@ -69,6 +81,7 @@ Deno.serve(async (req) => {
       worker: `dispatch-${crypto.randomUUID()}`,
       limit: 100,
       accessToken: Deno.env.get('EXPO_ACCESS_TOKEN') || undefined,
+      webPush,
     });
     return json(summary, 200);
   } catch (e) {

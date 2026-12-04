@@ -1,6 +1,8 @@
 /*
  * TrainHive web service worker.
  *
+ * It shows push notifications and opens the app when one is tapped (see the end of this file).
+ *
  * It keeps copies of the app's own static files only (scripts, fonts, images) so the app reopens
  * quickly, and shows an "offline" page when a page cannot be loaded. It never stores answers from
  * the backend: anything from another origin goes straight to the network, so no member data ends
@@ -79,4 +81,48 @@ self.addEventListener('fetch', (event) => {
   if (STATIC_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     event.respondWith(fromCacheFirst(request));
   }
+});
+
+// Push notifications. The payload is made by the dispatcher: { title, body, badge, data }.
+async function appWindows() {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+}
+
+async function showPush(message) {
+  const data = message.data && typeof message.data === 'object' ? message.data : {};
+  const title = typeof message.title === 'string' && message.title ? message.title : 'TrainHive';
+  // Browsers require a visible notification for every push.
+  await self.registration.showNotification(title, {
+    body: typeof message.body === 'string' ? message.body : '',
+    icon: '/icons/icon-192.png',
+    tag: typeof data.notificationId === 'string' ? data.notificationId : undefined,
+    data,
+  });
+  for (const client of await appWindows()) client.postMessage({ type: 'trainhive-push' });
+}
+
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = (event.data && event.data.json()) || {};
+  } catch {
+    // Not readable: still show that something arrived.
+  }
+  event.waitUntil(showPush(message));
+});
+
+async function openFromNotification(data) {
+  const [client] = await appWindows();
+  if (client) {
+    // The open app decides where to go (only to its own allowed routes).
+    client.postMessage({ type: 'trainhive-push-tap', data });
+    await client.focus();
+    return;
+  }
+  await self.clients.openWindow('/?push=' + encodeURIComponent(JSON.stringify(data || {})));
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openFromNotification(event.notification.data));
 });

@@ -66,6 +66,7 @@ describe('QA hygiene: colors, secrets, logging', () => {
       'EXPO_PUBLIC_PRIVACY_EMAIL',
       'EXPO_PUBLIC_SUPABASE_ANON_KEY',
       'EXPO_PUBLIC_SUPABASE_URL',
+      'EXPO_PUBLIC_VAPID_PUBLIC_KEY',
       'EXPO_PUBLIC_WEB_APP_URL',
     ]);
   });

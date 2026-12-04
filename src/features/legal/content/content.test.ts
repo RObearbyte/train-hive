@@ -235,10 +235,10 @@ describe('what the privacy notice must say (GDPR plan sections 1 to 4)', () => {
   });
 });
 
-const OFF: LegalFeatures = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false, googleSignIn: false };
+const OFF: LegalFeatures = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false, googleSignIn: false, webPush: false };
 /** What ships now: About you, workout logs and event discussions are built (backend, app and these texts). */
-const SHIPPED: LegalFeatures = { demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true, googleSignIn: true };
-const ON: LegalFeatures = { demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true, googleSignIn: true };
+const SHIPPED: LegalFeatures = { demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true, googleSignIn: true, webPush: true };
+const ON: LegalFeatures = { demographics: true, emergencyContact: true, workoutLogs: true, eventPosts: true, accountLinking: true, googleSignIn: true, webPush: true };
 const SINGLE: [keyof LegalFeatures, RegExp][] = [
   ['demographics', /birth year|gender|rounded to the nearest 5/i],
   ['emergencyContact', /emergency contact|T-shirt/i],
@@ -246,6 +246,7 @@ const SINGLE: [keyof LegalFeatures, RegExp][] = [
   ['eventPosts', /event discussions|replies/i],
   ['accountLinking', /sign-in codes?|Secure your account|email address you add|Email address \(optional\)|add an email/i],
   ['googleSignIn', /Continue with Google|Google login/],
+  ['webPush', /push service of your browser|web app: delivery of push/i],
 ];
 
 describe('later-phase features appear in the texts only when their flag is on', () => {

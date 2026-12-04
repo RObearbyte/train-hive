@@ -1,6 +1,7 @@
 /** Browser wiring for the installable web app. Everything here does nothing in the native apps. */
 import { Platform } from 'react-native';
 
+import { captureLaunchPush } from '@/features/notifications/domain/webPush';
 import { reportError } from '@/lib/logger';
 
 import { installOffer, shouldRegisterServiceWorker, type InstallOffer } from './domain/install';
@@ -19,6 +20,8 @@ const inBrowser = () => Platform.OS === 'web' && typeof window !== 'undefined';
 /** Call once, early: the browser announces that installing is possible soon after the page loads. */
 export function startPwa(): void {
   if (!inBrowser()) return;
+  // A notification tap that opened this window: take its data out of the address first.
+  captureLaunchPush();
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     promptEvent = event as InstallPromptEvent;

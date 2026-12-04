@@ -36,7 +36,7 @@ function go(href: string): void {
 }
 
 const pushUsable =
-  (Platform.OS === 'ios' || Platform.OS === 'android') &&
+  (Platform.OS === 'ios' || Platform.OS === 'android' || Platform.OS === 'web') &&
   !(Platform.OS === 'android' && isRunningInExpoGo());
 
 /**

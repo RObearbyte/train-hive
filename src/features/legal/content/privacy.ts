@@ -214,6 +214,11 @@ export function buildPrivacyNotice(
                 ? 'Supabase: database, authentication (including your email address if you add one, and the sending of sign-in codes) and server functions. All TrainHive data is stored there.'
                 : 'Supabase: database, authentication and server functions. All TrainHive data is stored there.',
               'Expo (push notification service) and Google Firebase Cloud Messaging: delivery of push messages. They receive your push token and the text of the notification.',
+              ...(features.webPush
+                ? [
+                    'The push service of your browser (run by Google, Apple, Mozilla or Microsoft), only if you turn on push notifications in the web app: delivery of push messages. It receives the push address of your browser; the text of the notification is encrypted so that it cannot read it.',
+                  ]
+                : []),
               'The hosting provider of the web version of TrainHive: serves the website files.',
               ...(features.googleSignIn
                 ? ['Google, only if you choose Continue with Google: confirms who you are when you sign in.']
