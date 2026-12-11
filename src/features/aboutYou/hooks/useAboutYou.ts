@@ -9,9 +9,9 @@ import { reportError } from '@/lib/logger';
 
 import { clearMyAboutYou, fetchMyAboutYou, saveMyAboutYou } from '../api/aboutYou';
 import { aboutYouKeys } from '../api/keys';
-import { readAboutYouSeen, writeAboutYouSeen } from '../api/promptStorage';
+import { readAboutYouSeen, writeAboutYouSeen, writeAboutYouSeenOnAccount } from '../api/promptStorage';
 import type { SaveRequest } from '../domain/aboutYou';
-import { aboutYouAvailable, promptState, type PromptState } from '../domain/prompt';
+import { aboutYouAvailable, promptState, seenOnAccount, type PromptState } from '../domain/prompt';
 
 /** My own About-you details, with the allowed birth-year range and which agreements are on record. */
 export function useMyAboutYou() {
@@ -77,17 +77,25 @@ export function useClearAboutYou() {
 const promptKey = (userId: string | null) => ['aboutYou', 'prompt', userId] as const;
 
 /**
- * Whether the one-time About-you page is due, from a note on this device. Not
- * a rule: nothing depends on it, it only avoids asking twice.
+ * Whether the one-time About-you page is due: not once the account or this
+ * device has a note that it was dealt with. Not a rule: nothing depends on it,
+ * it only avoids asking twice.
  */
 export function useAboutYouPrompt(): { state: PromptState; markSeen: () => Promise<void> } {
   const queryClient = useQueryClient();
-  const { userId } = useSession();
+  const { userId, session } = useSession();
   const available = aboutYouAvailable();
+  const onAccount = seenOnAccount(session?.user);
 
   const query = useQuery<boolean>({
     queryKey: promptKey(userId),
-    queryFn: () => readAboutYouSeen(userId as string),
+    queryFn: async () => {
+      if (onAccount) return true;
+      const onDevice = await readAboutYouSeen(userId as string);
+      // Dealt with before the account kept the note: add it now (best effort).
+      if (onDevice) writeAboutYouSeenOnAccount().catch((error: unknown) => reportError('aboutYou.copySeen', error));
+      return onDevice;
+    },
     enabled: available && userId !== null,
     staleTime: Infinity,
     gcTime: Infinity,
@@ -114,6 +122,12 @@ export function useAboutYouPrompt(): { state: PromptState; markSeen: () => Promi
     } catch (error) {
       // The note is only a convenience: failing to keep it means the page may show once more.
       reportError('aboutYou.writeSeen', error);
+    }
+    try {
+      await writeAboutYouSeenOnAccount();
+    } catch (error) {
+      // Offline or refused: this device still will not ask again.
+      reportError('aboutYou.writeSeenOnAccount', error);
     }
   };
 

@@ -1,6 +1,8 @@
 /**
  * The one-time "About you" page: shown once after a person joins or creates
- * their first community, remembered on this device. Pure TypeScript.
+ * their first community. "Seen" is remembered on the account (so signing in
+ * again, or on another device, does not ask again) and, as before, on this
+ * device. Pure TypeScript.
  */
 import { FEATURES, type LegalFeatures } from '@/features/legal/constants';
 
@@ -10,6 +12,13 @@ export function aboutYouPromptStorageKey(userId: string): string {
 }
 
 export const ABOUT_YOU_SEEN_VALUE = '1';
+
+/** The account's own note that the page was dealt with (Supabase user metadata; only steers this prompt). */
+export const ABOUT_YOU_SEEN_METADATA_KEY = 'about_you_seen';
+
+export function seenOnAccount(user: { user_metadata?: Record<string, unknown> | undefined } | null | undefined): boolean {
+  return user?.user_metadata?.[ABOUT_YOU_SEEN_METADATA_KEY] === true;
+}
 
 export function parseSeen(stored: string | null): boolean {
   return stored === ABOUT_YOU_SEEN_VALUE;

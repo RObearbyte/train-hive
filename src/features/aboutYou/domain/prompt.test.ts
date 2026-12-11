@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { LegalFeatures } from '@/features/legal/constants';
 
-import { aboutYouAvailable, aboutYouPromptStorageKey, parseSeen, promptState } from './prompt';
+import { aboutYouAvailable, aboutYouPromptStorageKey, parseSeen, promptState, seenOnAccount } from './prompt';
 
 const OFF: LegalFeatures = { demographics: false, emergencyContact: false, workoutLogs: false, eventPosts: false, accountLinking: false, googleSignIn: false, webPush: false };
 
@@ -18,6 +18,16 @@ describe('prompt storage', () => {
     expect(parseSeen('1')).toBe(true);
     expect(parseSeen(null)).toBe(false);
     expect(parseSeen('true')).toBe(false);
+  });
+});
+
+describe('the account remembers that the page was dealt with', () => {
+  it('only an explicit true counts, so signing in anywhere does not ask again', () => {
+    expect(seenOnAccount({ user_metadata: { about_you_seen: true } })).toBe(true);
+    expect(seenOnAccount({ user_metadata: { about_you_seen: 'true' } })).toBe(false);
+    expect(seenOnAccount({ user_metadata: { name: 'Alex' } })).toBe(false);
+    expect(seenOnAccount({})).toBe(false);
+    expect(seenOnAccount(null)).toBe(false);
   });
 });
 
