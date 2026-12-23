@@ -228,7 +228,7 @@ const MUTANTS: [string, Probe, (probe: Probe) => Promise<boolean>][] = [
     'set_rsvp without the capacity check',
     fullSessionReportsSessionFull,
     (probe) =>
-      withMutatedFunction(SET_RSVP, 'and v_session.going_count >= v_session.max_participants', 'and false', probe),
+      withMutatedFunction(SET_RSVP, 'and v_session.going_count + v_session.guest_count >= v_session.max_participants', 'and false', probe),
   ],
   [
     'set_rsvp accepting removed members',

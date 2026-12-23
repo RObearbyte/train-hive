@@ -308,6 +308,8 @@ export type Database = {
           min_participants: number | null;
           max_participants: number | null;
           going_count: number;
+          /** +1 guests of the members going (event_guests rows). Places taken = going_count + guest_count. */
+          guest_count: number;
           status: Database['public']['Enums']['session_status'];
           /** P1. Immutable after creation. */
           event_kind: Database['public']['Enums']['event_kind'];
@@ -354,6 +356,7 @@ export type Database = {
           min_participants?: number | null;
           max_participants?: number | null;
           going_count?: number;
+          guest_count?: number;
           status?: Database['public']['Enums']['session_status'];
           event_kind?: Database['public']['Enums']['event_kind'];
           event_subtype?: string;
@@ -392,6 +395,7 @@ export type Database = {
           min_participants?: number | null;
           max_participants?: number | null;
           going_count?: number;
+          guest_count?: number;
           status?: Database['public']['Enums']['session_status'];
           event_kind?: Database['public']['Enums']['event_kind'];
           event_subtype?: string;
@@ -587,6 +591,56 @@ export type Database = {
           {
             foreignKeyName: 'attendance_audit_log_changed_by_fkey';
             columns: ['changed_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      /** A member's +1 for an event. Readable by that member and the community's organizers; written by set_event_guest. */
+      event_guests: {
+        Row: {
+          session_id: string;
+          community_id: string;
+          host_user_id: string;
+          name: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          session_id: string;
+          community_id: string;
+          host_user_id: string;
+          name: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          session_id?: string;
+          community_id?: string;
+          host_user_id?: string;
+          name?: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_guests_session_fkey';
+            columns: ['session_id', 'community_id'];
+            isOneToOne: false;
+            referencedRelation: 'training_sessions';
+            referencedColumns: ['id', 'community_id'];
+          },
+          {
+            foreignKeyName: 'event_guests_community_id_fkey';
+            columns: ['community_id'];
+            isOneToOne: false;
+            referencedRelation: 'communities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_guests_host_user_id_fkey';
+            columns: ['host_user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -1139,6 +1193,16 @@ export type Database = {
       cancel_training: {
         Args: { p_session_id: string; p_reason?: string | null };
         Returns: Database['public']['Tables']['training_sessions']['Row'];
+      };
+      /** The caller's +1: add or rename (p_name), remove (null or blank). Returns `SetEventGuestResult`. Raises `not_going`, `session_full`, `rsvp_closed`, `validation_failed:guest_name`. */
+      set_event_guest: {
+        Args: { p_session_id: string; p_name: string | null };
+        Returns: Json;
+      };
+      /** Organizers only. Returns `GoingList`. Raises `forbidden`. */
+      get_going_list: {
+        Args: { p_session_id: string };
+        Returns: Json;
       };
       set_rsvp: {
         Args: {
@@ -2266,8 +2330,32 @@ export type SetCommunityAppearanceResult = {
 export type SetRsvpResult = {
   response: RsvpResponse;
   going_count: number;
+  guest_count: number;
   status: SessionStatus;
 };
+
+/** Result of `set_event_guest`. `guest_name` is null after a removal. */
+export type SetEventGuestResult = {
+  guest_name: string | null;
+  going_count: number;
+  guest_count: number;
+  max_participants: number | null;
+};
+
+/** One member going, with their +1 (if any), in `get_going_list`. */
+export type GoingListEntry = { user_id: string; display_name: string; guest_name: string | null };
+
+/** Result of `get_going_list` (organizers): the current answer, not a snapshot. */
+export type GoingList = {
+  session_id: string;
+  status: SessionStatus;
+  going_count: number;
+  guest_count: number;
+  max_participants: number | null;
+  entries: GoingListEntry[];
+};
+
+export type EventGuest = Tables<'event_guests'>;
 
 /** One line of `get_attendance_sheet`. */
 export type AttendanceSheetEntry = {

@@ -1327,3 +1327,28 @@ Bucket `community-logos`: private, 1 MiB, `image/png`, `image/jpeg`, `image/webp
 SQL cannot delete Storage files on hosted Supabase. When a community is deleted (its last member deletes their account), its `communities` row goes, no member can read the logo any more, but the file stays in the bucket until the operator removes it. Find leftovers in the SQL editor with `select name from storage.objects o where bucket_id = 'community-logos' and not exists (select 1 from public.communities c where c.logo_path = o.name);` and delete them in the dashboard (Storage, community-logos). The same query finds files left by an upload that was never saved (the app deletes those itself when it can).
 
 New error codes: `validation_failed:accent`, `validation_failed:logo_path`. TypeScript: `communities.accent`, `communities.logo_path`, `CommunityAppearanceInput`, `SetCommunityAppearanceResult`.
+
+# +1 guests and the going list (append-only)
+
+Migration `20261209000100_event_guests.sql`. Owner's decisions (2026-12-23): a member who is going can bring one named +1; organizers see the current list of people going plus guests and can share it (for example with the venue); a +1 takes a place when the event has a maximum. Organizers do not set members' answers; attendance recording (present / absent) keeps its timing.
+
+## Tables
+
+- `training_sessions.guest_count integer not null default 0`, kept by triggers. Places taken = `going_count + guest_count`; check `training_sessions_places_check` (`max_participants is null or going_count + guest_count <= max_participants`). A training's minimum still counts members only (`going_count`).
+- `event_guests (session_id, community_id, host_user_id, name, created_at, updated_at)`, primary key `(session_id, host_user_id)` (one +1 per member and event), name 1-60 characters (cleaned like event text). Select-only under RLS for the member who added it (`host_user_id = auth.uid()`) and the community's organizers. Deleted with the event, the community or the member's account (cascade), and whenever the member's answer stops being `going` (trigger on `training_rsvps`: own change, removal from the community, leaving).
+
+## RPCs
+
+- `set_event_guest(p_session_id uuid, p_name text) returns jsonb` (authenticated): adds or renames the caller's +1 (`p_name`), removes it (`null` or blank). Same window, lock order and membership rules as `set_rsvp`. Returns `{ guest_name, going_count, guest_count, max_participants }`. Errors: `not_authenticated`, `not_found`, `not_a_member`, `rsvp_closed`, `not_going` (adding or renaming while not going), `session_full` (adding when `going_count + guest_count >= max_participants`; a rename never needs a new place), `validation_failed:guest_name`.
+- `set_rsvp`: "going" is refused with `session_full` when `going_count + guest_count` reaches the maximum. The result gains `guest_count` (leaving "going" also removes the caller's +1).
+- `update_training`: a maximum below `going_count + guest_count` fails with `validation_failed:max_participants`.
+- `get_going_list(p_session_id uuid) returns jsonb` (authenticated, organizers of the event's community; `forbidden` for anyone else and for an unknown id): `{ session_id, status, going_count, guest_count, max_participants, entries: [ { user_id, display_name, guest_name } ] }`, active members whose answer is `going`, by name. Current state, at any time (before and after the start).
+- `export_my_data`: adds `extensions.event_guests` `[ { session_id, event_title, event_starts_at, guest_name, created_at, updated_at } ]` (newest event first, at most 5000) and `truncated.event_guests`. The previous body is `private.export_my_data_core()` (not callable from the API).
+
+New error code: `not_going`. TypeScript: `training_sessions.guest_count`, `event_guests`, `SetEventGuestResult`, `GoingList`, `GoingListEntry`, `EventGuest`; `SetRsvpResult.guest_count`.
+
+## Going list export (app)
+
+Text (Copy / Share) and CSV (`Name, Type, Guest of`; UTF-8 with BOM; cells starting with `= + - @` get a leading apostrophe) contain display names and guest names only, never contacts or About you details. Native: the CSV is written to the cache directory (older going-list files deleted first) and opened in the share sheet; web: a browser download.
+
+**Deploy order:** apply the migration before installing the app build (an older server has no `set_event_guest` / `get_going_list`; older builds keep working against the new server, they just do not show guests).

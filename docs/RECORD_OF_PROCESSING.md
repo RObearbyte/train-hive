@@ -102,6 +102,7 @@ Every table in the `public` and `private` schemas. "Erasure" means `private.eras
 | `public.community_creator_redemptions` | Who created a community with a code | Until erasure | erasure (deleted) |
 | `public.training_sessions` | Organizer / canceller / finalizer ids, event details | Kept as community history; deleted with the community | erasure (author ids null) |
 | `public.training_rsvps` | RSVP answers | Until erasure | erasure (deleted) |
+| `public.event_guests` | Name of a member's +1 guest for one event (a person without an account; seen by the member and the community's organizers, who may share the going list with the venue) | Until the member removes it or stops going, the event or community is deleted, or erasure | `set_event_guest(..., null)`, trigger on `training_rsvps` (answer no longer going, also on removal or leaving), cascade (event, community, erasure) |
 | `public.attendance_records` | Attendance of a member, recorder | Kept as community history; anonymized on erasure | erasure (`user_id`, `recorded_by` null) — **owner decision: cap at N years?** |
 | `public.attendance_audit_log` | Attendance changes, organizer note | Kept as community history; anonymized and note removed on erasure | erasure (ids and `reason` null) — same owner decision |
 | `public.announcements` | Author id, text | Kept while the community exists; author removed on erasure | erasure (`author_id` null) |

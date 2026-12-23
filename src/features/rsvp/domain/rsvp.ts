@@ -22,7 +22,8 @@ export type RsvpChangeCheck = { allowed: true } | { allowed: false; reason: Rsvp
 type RsvpSessionFields = Pick<
   TrainingSession,
   'status' | 'rsvp_deadline' | 'going_count' | 'max_participants' | 'event_kind'
->;
+> &
+  Partial<Pick<TrainingSession, 'guest_count'>>;
 
 /**
  * Can the member change their response?
@@ -55,7 +56,8 @@ export function canChangeRsvp(
     change.to === 'going' &&
     change.from !== 'going' &&
     session.max_participants !== null &&
-    session.going_count >= session.max_participants
+    // +1 guests take places too.
+    session.going_count + (session.guest_count ?? 0) >= session.max_participants
   ) {
     return { allowed: false, reason: 'full' };
   }

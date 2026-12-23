@@ -275,6 +275,7 @@ function makeSession(kind: EventKind, overrides: Partial<TrainingSession> = {}):
     obstacle_count: null,
     event_notes: 'Kit check at 08:00',
     going_count: 4,
+    guest_count: 0,
     status: kind === 'training' ? 'scheduled' : 'confirmed',
     cancel_reason: null,
     cancellation_reason: null,

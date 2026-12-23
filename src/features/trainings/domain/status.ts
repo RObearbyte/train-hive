@@ -68,6 +68,10 @@ export function deriveDisplayStatus(session: StatusFields, now: Date): TrainingD
 
 export type ParticipationSummary = {
   going: number;
+  /** +1 guests of the members going. */
+  guests: number;
+  /** Places taken: members going plus guests (what the maximum counts). */
+  people: number;
   /** null for events without a minimum (everything but trainings). */
   min: number | null;
   max: number | null;
@@ -85,14 +89,17 @@ export type ParticipationSummary = {
 };
 
 export function participationSummary(
-  session: Pick<TrainingSession, 'going_count' | 'min_participants' | 'max_participants'>,
+  session: Pick<TrainingSession, 'going_count' | 'min_participants' | 'max_participants'> &
+    Partial<Pick<TrainingSession, 'guest_count'>>,
 ): ParticipationSummary {
   const going = Math.max(0, session.going_count);
+  // Places taken: members going plus their +1 guests. The minimum counts members only.
+  const people = going + Math.max(0, session.guest_count ?? 0);
   const min = session.min_participants;
   const max = session.max_participants;
   const remainingToMin = min === null ? 0 : Math.max(0, min - going);
-  const spotsLeft = max === null ? null : Math.max(0, max - going);
-  const isFull = max !== null && going >= max;
+  const spotsLeft = max === null ? null : Math.max(0, max - people);
+  const isFull = max !== null && people >= max;
 
   let needText: string | null = null;
   if (remainingToMin === 1) needText = '1 more participant needed';
@@ -105,6 +112,8 @@ export function participationSummary(
 
   return {
     going,
+    guests: people - going,
+    people,
     min,
     max,
     remainingToMin,
@@ -114,8 +123,8 @@ export function participationSummary(
       min !== null
         ? `${going} / ${min} confirmed`
         : max !== null
-          ? `${going} of ${max} going`
-          : `${going} going`,
+          ? `${people} of ${max} going`
+          : `${people} going`,
     needText,
     spotsText,
   };

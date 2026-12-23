@@ -259,6 +259,7 @@ describe('optimistic RSVP on non-training events (real QueryClient)', () => {
       obstacle_count: null,
       event_notes: null,
       race_tier: null,
+      guest_count: 0,
       going_count: going,
       status: kind === 'training' ? 'scheduled' : 'confirmed',
       cancel_reason: null,

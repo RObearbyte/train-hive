@@ -57,15 +57,15 @@ describe('set_rsvp', () => {
     const [memberId] = memberIds;
     const session = await createTraining(organizerId, communityId);
 
-    expect(await setRsvp(memberId, session.id, 'going')).toEqual({ response: 'going', going_count: 1, status: 'scheduled' });
+    expect(await setRsvp(memberId, session.id, 'going')).toEqual({ response: 'going', going_count: 1, guest_count: 0, status: 'scheduled' });
     expect(await rsvpOf(session.id, memberId)).toMatchObject({ response: 'going', community_id: communityId });
     expect(await consistentGoingCount(session.id)).toBe(1);
 
-    expect(await setRsvp(memberId, session.id, 'not_going')).toEqual({ response: 'not_going', going_count: 0, status: 'scheduled' });
+    expect(await setRsvp(memberId, session.id, 'not_going')).toEqual({ response: 'not_going', going_count: 0, guest_count: 0, status: 'scheduled' });
     expect(await consistentGoingCount(session.id)).toBe(0);
 
     expect(await setRsvp(memberId, session.id, 'going')).toMatchObject({ going_count: 1 });
-    expect(await setRsvp(memberId, session.id, 'no_response')).toEqual({ response: 'no_response', going_count: 0, status: 'scheduled' });
+    expect(await setRsvp(memberId, session.id, 'no_response')).toEqual({ response: 'no_response', going_count: 0, guest_count: 0, status: 'scheduled' });
     expect((await rsvpOf(session.id, memberId)).response).toBe('no_response');
     expect(await consistentGoingCount(session.id)).toBe(0);
     expect(await countRows('training_rsvps')).toBe(1);
@@ -95,7 +95,7 @@ describe('set_rsvp', () => {
     const { communityId, organizerId, memberIds } = await createPack(1);
     const session = await createTraining(organizerId, communityId);
 
-    expect(await setRsvp(memberIds[0], session.id, 'no_response')).toEqual({ response: 'no_response', going_count: 0, status: 'scheduled' });
+    expect(await setRsvp(memberIds[0], session.id, 'no_response')).toEqual({ response: 'no_response', going_count: 0, guest_count: 0, status: 'scheduled' });
     expect(await countRows('training_rsvps')).toBe(0);
   });
 
@@ -256,12 +256,12 @@ describe('minimum threshold', () => {
     const session = await createTraining(organizerId, communityId, { min_participants: 3 });
 
     await setRsvp(memberIds[0], session.id, 'going');
-    expect(await setRsvp(memberIds[1], session.id, 'going')).toEqual({ response: 'going', going_count: 2, status: 'scheduled' });
-    expect(await setRsvp(memberIds[2], session.id, 'going')).toEqual({ response: 'going', going_count: 3, status: 'scheduled' });
+    expect(await setRsvp(memberIds[1], session.id, 'going')).toEqual({ response: 'going', going_count: 2, guest_count: 0, status: 'scheduled' });
+    expect(await setRsvp(memberIds[2], session.id, 'going')).toEqual({ response: 'going', going_count: 3, guest_count: 0, status: 'scheduled' });
     // Reaching the minimum is provisional: nothing is decided before the deadline.
     expect(await getSession(session.id)).toMatchObject({ status: 'scheduled', decided_at: null, going_count: 3 });
 
-    expect(await setRsvp(memberIds[2], session.id, 'not_going')).toEqual({ response: 'not_going', going_count: 2, status: 'scheduled' });
+    expect(await setRsvp(memberIds[2], session.id, 'not_going')).toEqual({ response: 'not_going', going_count: 2, guest_count: 0, status: 'scheduled' });
     expect(await finalize()).toBe(0);
     expect(await getSession(session.id)).toMatchObject({ status: 'scheduled', decided_at: null, going_count: 2 });
   });

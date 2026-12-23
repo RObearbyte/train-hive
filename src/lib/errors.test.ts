@@ -47,6 +47,7 @@ describe('contract coverage', () => {
         'no_going_rsvp',
         'not_a_top_level_post',
         'not_found',
+        'not_going',
         'not_withdrawable',
         'post_deleted',
         'rate_limited',

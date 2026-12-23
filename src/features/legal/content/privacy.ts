@@ -92,6 +92,11 @@ export function buildPrivacyNotice(
                       'The text of announcements that organizers publish to their community, so members can read them. Basis: contract.',
                   },
               {
+                label: 'Names of +1 guests',
+                value:
+                  "When you are going to an event you can bring one guest (+1) and write their name. We store that name with your answer for that event. The organizers of the community see it in the event's going list; other members do not. The guest takes a place when the event has a maximum number of participants. Please tell your guest that you are adding their name, and that the organizers may pass the list to the venue (see below). The name is deleted when you remove it, when you stop going, when the event is deleted and when your account is deleted. Basis: the legitimate interest of you and the organizers in planning who comes, including your guest.",
+              },
+              {
                 label: 'Community name, logo and colour',
                 value:
                   "Organizers set their community's name, time zone, logo and accent colour. The logo is an image file kept in a private storage area that only the community's active members can open, and every member sees it in the app. Organizers should not use a logo that shows people. Basis: contract. Replacing or removing the logo deletes the old file. When a community is deleted, nobody can open its logo any more; the file itself is removed from storage by the operator.",
@@ -174,6 +179,7 @@ export function buildPrivacyNotice(
               'Members of your community see your display name and, in event pages, whether you said you are going.',
               "Organizers of your community can change members' roles and remove a member from the community. A member can also leave at any time. Removed and departed members lose access, and their attendance history stays in the community's records. Removal is final for that account: a removed member cannot rejoin that community with an invitation code.",
               'Organizers of your community also see your membership, your RSVPs and your attendance records.',
+              "Organizers can copy, share or download an event's going list (the display names of the members going and the names of their +1 guests, nothing else) and give it to people who need it for that event, for example the venue or the race organizer for entry or bookings. They then pass it on outside TrainHive, and the venue's own privacy rules apply to it there.",
               ...(features.emergencyContact
                 ? [
                     'If you gave them, your emergency contact (name, phone number, relationship) and T-shirt size are visible to the organizers of the communities you belong to, for safety at events and for race kits. Other members cannot see them. You can clear them at any time.',
@@ -274,7 +280,7 @@ export function buildPrivacyNotice(
               `In-app notifications: deleted once they are more than ${RETENTION.readNotificationsDays} days old if you have read them, and once they are more than ${RETENTION.unreadNotificationsDays} days old if you never read them.`,
               `Records of failed code attempts (used to stop guessing): deleted once they are more than ${RETENTION.failedAttemptsHours} hours old. The clean-up runs once a day, so a record can stay for up to about two days.`,
               'Push device identifiers (tokens): deleted when you withdraw your push consent (Profile, then Privacy), when you delete your account, when a device stops working, within 30 days, and when a device has not been used for 9 months. The "Push notifications" switch in the notification settings only stops pushes from being sent: it does not delete the identifier. Withdrawing the consent does.',
-              `Account data (name, membership, RSVPs, attendance${features.eventPosts ? ', posts, comments' : ''}${optionalConsents ? ', optional data you gave' : ''}, your consent records): kept until you delete your account. When you delete it, attendance counts and the attendance change history stay without your name or identifier.`,
+              `Account data (name, membership, RSVPs, +1 guest names, attendance${features.eventPosts ? ', posts, comments' : ''}${optionalConsents ? ', optional data you gave' : ''}, your consent records): kept until you delete your account. When you delete it, attendance counts and the attendance change history stay without your name or identifier.`,
               ...(features.accountLinking
                 ? [
                     'Email address (if you added one): kept until you delete your account, which deletes it with the rest. TrainHive has no separate way to remove only the email: to remove it, delete your account.',
@@ -349,7 +355,7 @@ export function buildPrivacyNotice(
               `Download your data: Profile, then Privacy, then Download my data. You get a file with the data we hold about you${
                 features.workoutLogs ? ', including your workout logs and personal records' : ''
               }. You can do this up to 10 times per hour.`,
-              `Delete your account: Profile, then Privacy, then Delete my account. This deletes your profile, memberships, RSVPs, notifications, push devices, read markers, invitation code records, the log of your data downloads, your app activity record and consent records${
+              `Delete your account: Profile, then Privacy, then Delete my account. This deletes your profile, memberships, RSVPs and the names of your +1 guests, notifications, push devices, read markers, invitation code records, the log of your data downloads, your app activity record and consent records${
                 features.demographics || features.emergencyContact ? ', your About you details' : ''
               }${features.workoutLogs ? ', all your workout logs and personal records' : ''}${
                 features.eventPosts ? ', your comments and replies in event discussions (anonymous ones too) and your nicknames' : ''

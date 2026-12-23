@@ -161,6 +161,7 @@ describe('editing: untouched timestamps are sent back exactly (no accidental cha
       event_notes: null,
       race_tier: null,
       going_count: 0,
+      guest_count: 0,
       status: 'scheduled',
       cancel_reason: null,
       cancellation_reason: null,

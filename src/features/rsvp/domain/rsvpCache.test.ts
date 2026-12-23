@@ -42,6 +42,7 @@ function makeSession(id: string, overrides: Partial<TrainingSession> = {}): Trai
     event_notes: null,
     race_tier: null,
     going_count: 7,
+    guest_count: 0,
     status: 'scheduled',
     cancel_reason: null,
     cancellation_reason: null,
@@ -229,7 +230,7 @@ describe('rollbackRsvpInCache', () => {
     reconcileRsvpInCache(
       queryClient,
       { sessionId: 'a', userId: USER },
-      { response: 'going', going_count: 8, status: 'scheduled' },
+      { response: 'going', going_count: 8, guest_count: 0, status: 'scheduled' },
     );
     const afterFirst = dump(queryClient);
     const second = applyRsvpToCache(queryClient, change('not_going', 'going'));
@@ -251,7 +252,7 @@ describe('reconcileRsvpInCache', () => {
     reconcileRsvpInCache(
       queryClient,
       { sessionId: 'a', userId: USER },
-      { response: 'going', going_count: 10, status: 'confirmed' },
+      { response: 'going', going_count: 10, guest_count: 0, status: 'confirmed' },
     );
 
     const inList = queryClient
@@ -266,7 +267,7 @@ describe('reconcileRsvpInCache', () => {
 
   it('is idempotent', () => {
     const queryClient = seed();
-    const result = { response: 'going' as const, going_count: 9, status: 'scheduled' as const };
+    const result = { response: 'going' as const, going_count: 9, guest_count: 0, status: 'scheduled' as const };
     reconcileRsvpInCache(queryClient, { sessionId: 'a', userId: USER }, result);
     const once = dump(queryClient);
     reconcileRsvpInCache(queryClient, { sessionId: 'a', userId: USER }, result);

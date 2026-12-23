@@ -150,7 +150,7 @@ describe('QA: who can reach private.workout_logs', () => {
     'public.get_max_effort_candidates',
     'public.delete_my_workout_log',
     'public.enqueue_workout_log_prompts',
-    'public.export_my_data',
+    'private.export_my_data_core', // public.export_my_data wraps it (20261209000100_event_guests.sql)
     'public.get_community_workout_stats',
     'public.get_my_workout_log',
     'public.get_my_workout_stats',

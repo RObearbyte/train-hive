@@ -14,7 +14,7 @@ const LATE = new Date('2026-11-14T05:00:01Z');
 
 type RsvpSession = Pick<
   TrainingSession,
-  'status' | 'rsvp_deadline' | 'going_count' | 'max_participants' | 'event_kind'
+  'status' | 'rsvp_deadline' | 'going_count' | 'guest_count' | 'max_participants' | 'event_kind'
 >;
 
 function makeSession(overrides: Partial<RsvpSession> = {}): RsvpSession {
@@ -23,6 +23,7 @@ function makeSession(overrides: Partial<RsvpSession> = {}): RsvpSession {
     event_kind: 'training',
     rsvp_deadline: DEADLINE,
     going_count: 5,
+    guest_count: 0,
     max_participants: 10,
     ...overrides,
   };
@@ -72,6 +73,16 @@ describe('canChangeRsvp', () => {
   });
 
   describe('full', () => {
+    it('counts +1 guests as taken places', () => {
+      const withGuests = makeSession({ going_count: 8, guest_count: 2, max_participants: 10 });
+      expect(canChangeRsvp(withGuests, OPEN, { from: 'no_response', to: 'going' })).toEqual({
+        allowed: false,
+        reason: 'full',
+      });
+      const oneLeft = makeSession({ going_count: 8, guest_count: 1, max_participants: 10 });
+      expect(canChangeRsvp(oneLeft, OPEN, { from: 'no_response', to: 'going' })).toEqual({ allowed: true });
+    });
+
     const full = makeSession({ going_count: 10, max_participants: 10 });
 
     it('blocks switching to going from anything else', () => {

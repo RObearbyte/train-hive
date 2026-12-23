@@ -844,6 +844,7 @@ describe('GDPR: export and erasure', () => {
       workout_logs: [],
       personal_records: { lift_max_efforts: [], running: { best_5k: null, best_10k: null, best_half: null, best_marathon: null, longest: null } },
       account_activity: null,
+      event_guests: [],
     });
 
     await grantConsents(m, BOTH);
@@ -863,6 +864,7 @@ describe('GDPR: export and erasure', () => {
       workout_logs: [],
       personal_records: { lift_max_efforts: [], running: { best_5k: null, best_10k: null, best_half: null, best_marathon: null, longest: null } },
       account_activity: null,
+      event_guests: [],
     });
     expect(JSON.stringify(ex)).not.toContain('Other Contact');
     expect(ex.README).toContain('extensions.about_you');

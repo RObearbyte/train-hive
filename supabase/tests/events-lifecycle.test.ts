@@ -31,9 +31,9 @@ describe('set_rsvp per kind and status', () => {
     const { communityId, organizerId, memberIds } = await createPack(2);
     const event = await createEvent(organizerId, communityId, kind);
     expect(event.status).toBe('confirmed');
-    expect(await setRsvp(memberIds[0], event.id, 'going')).toEqual({ response: 'going', going_count: 1, status: 'confirmed' });
-    expect(await setRsvp(memberIds[1], event.id, 'not_going')).toEqual({ response: 'not_going', going_count: 1, status: 'confirmed' });
-    expect(await setRsvp(memberIds[0], event.id, 'not_going')).toEqual({ response: 'not_going', going_count: 0, status: 'confirmed' });
+    expect(await setRsvp(memberIds[0], event.id, 'going')).toEqual({ response: 'going', going_count: 1, guest_count: 0, status: 'confirmed' });
+    expect(await setRsvp(memberIds[1], event.id, 'not_going')).toEqual({ response: 'not_going', going_count: 1, guest_count: 0, status: 'confirmed' });
+    expect(await setRsvp(memberIds[0], event.id, 'not_going')).toEqual({ response: 'not_going', going_count: 0, guest_count: 0, status: 'confirmed' });
     expect(await setRsvp(memberIds[0], event.id, 'going')).toMatchObject({ going_count: 1 });
     // Idempotent repeat.
     expect(await setRsvp(memberIds[0], event.id, 'going')).toMatchObject({ going_count: 1 });
@@ -78,7 +78,7 @@ describe('set_rsvp per kind and status', () => {
   it('training: open while scheduled; a training confirmed by the finalizer keeps refusing changes', async () => {
     const { communityId, organizerId, memberIds } = await createPack(3);
     const training = await createTraining(organizerId, communityId, { min_participants: 1 });
-    expect(await setRsvp(memberIds[0], training.id, 'going')).toEqual({ response: 'going', going_count: 1, status: 'scheduled' });
+    expect(await setRsvp(memberIds[0], training.id, 'going')).toEqual({ response: 'going', going_count: 1, guest_count: 0, status: 'scheduled' });
     await makeDue(training.id);
     // Scheduled but past its deadline: closed (waiting for the finalizer).
     await expect(setRsvp(memberIds[1], training.id, 'going')).rejects.toMatchObject(raised('rsvp_closed'));

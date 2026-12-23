@@ -8,6 +8,7 @@ describe('titleForPath', () => {
     ['/trainings', 'Events · TrainHive'],
     ['/trainings/', 'Events · TrainHive'],
     ['/races', 'Race calendar · TrainHive'],
+    ['/trainings/abc/going', 'Going list · TrainHive'],
     ['/trainings/new', 'New event · TrainHive'],
     ['/trainings/abc-123', 'Event · TrainHive'],
     ['/trainings/abc-123/edit', 'Edit event · TrainHive'],

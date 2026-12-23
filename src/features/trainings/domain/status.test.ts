@@ -45,6 +45,7 @@ function makeSession(overrides: Partial<TrainingSession> = {}): TrainingSession 
     event_notes: null,
     race_tier: null,
     going_count: 0,
+    guest_count: 0,
     status: 'scheduled',
     cancel_reason: null,
     cancellation_reason: null,
@@ -159,10 +160,23 @@ describe('deriveDisplayStatus (ARCHITECTURE.md section 6)', () => {
 });
 
 describe('participationSummary', () => {
+  it('counts +1 guests as places, but not towards the minimum', () => {
+    const withMin = participationSummary(
+      makeSession({ going_count: 4, guest_count: 2, min_participants: 5, max_participants: 6 }),
+    );
+    expect(withMin).toMatchObject({ going: 4, guests: 2, people: 6, remainingToMin: 1, spotsLeft: 0, isFull: true });
+    expect(withMin.text).toBe('4 / 5 confirmed');
+    const noMin = participationSummary({ going_count: 3, guest_count: 1, min_participants: null, max_participants: 10 });
+    expect(noMin.text).toBe('4 of 10 going');
+    expect(noMin.spotsText).toBe('6 spots left');
+  });
+
   it('matches the spec example: 7 of 10, 3 more needed', () => {
     const summary = participationSummary(makeSession({ going_count: 7, min_participants: 10 }));
     expect(summary).toEqual({
       going: 7,
+      guests: 0,
+      people: 7,
       min: 10,
       max: null,
       remainingToMin: 3,

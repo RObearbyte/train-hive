@@ -46,7 +46,9 @@ export type ColorToken =
   | 'tierB'
   | 'onTierB'
   | 'tierC'
-  | 'onTierC';
+  | 'onTierC'
+  | 'guest'
+  | 'onGuest';
 
 export type ColorPalette = Record<ColorToken, string>;
 
@@ -87,6 +89,9 @@ export const lightColors: ColorPalette = {
   onTierB: '#14263D',
   tierC: '#8CC8F2', // light blue
   onTierC: '#14263D',
+  // +1 guests: the golden "+1" badge (always with the text "+1").
+  guest: '#D4A017',
+  onGuest: '#14263D',
 };
 
 export const darkColors: ColorPalette = {
@@ -125,4 +130,6 @@ export const darkColors: ColorPalette = {
   onTierB: '#0D1A2B',
   tierC: '#8CC8F2',
   onTierC: '#0D1A2B',
+  guest: '#E8B931',
+  onGuest: '#0D1A2B',
 };

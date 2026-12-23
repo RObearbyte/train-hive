@@ -48,6 +48,7 @@ export const BACKEND_ERROR_CODES = [
   'anonymous_not_allowed',
   'alias_pool_exhausted',
   'set_not_found',
+  'not_going',
 ] as const;
 
 export type BackendErrorCode = (typeof BACKEND_ERROR_CODES)[number];
@@ -214,6 +215,7 @@ const MESSAGES: Record<AppErrorCode, string> = {
     'This event already has attendance recorded and can no longer be cancelled. Correct the attendance instead.',
   rsvp_closed: 'Responses are closed for this event.',
   session_full: 'This event is full. No spots are left.',
+  not_going: 'Answer "Going" first, then add your +1.',
   session_not_confirmed:
     'Attendance can only be taken for a confirmed event. This one is not confirmed (it is still open or was cancelled).',
   session_not_ended: 'This event has not ended yet. Attendance can be recorded once it is over.',
@@ -276,6 +278,7 @@ const FIELD_LABELS: Record<string, string> = {
   accent: 'colour',
   logo_path: 'logo',
   race_tier: 'race tier',
+  guest_name: "guest's name",
   max_redemptions: 'maximum uses',
   name: 'name',
   request_id: 'request',

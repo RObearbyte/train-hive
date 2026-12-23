@@ -15,6 +15,7 @@ import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { WorkoutLogEntry } from '@/features/workoutLogs/components/WorkoutLogEntry';
 import { TierBadge } from '@/features/races/components/TierBadge';
 import { RsvpControl } from '@/features/rsvp/components/RsvpControl';
+import { MyGuestControl } from '@/features/goingList/components/MyGuestControl';
 import { KindChip } from '@/features/trainings/components/KindChip';
 import { OrganizerActions } from '@/features/trainings/components/OrganizerActions';
 import { cancellationReasonLine } from '@/features/trainings/domain/cancellation';
@@ -199,6 +200,15 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
 
       {/* Organizers: record or correct attendance (the server authorizes it again). */}
       {isOrganizer ? <AttendanceEntryPoint session={session} now={now} /> : null}
+      {isOrganizer && session.status !== 'cancelled' ? (
+        <Button
+          label="Going list"
+          variant="secondary"
+          icon="people"
+          onPress={() => router.push(`/trainings/${session.id}/going`)}
+          fullWidth
+        />
+      ) : null}
       <MyAttendanceOutcome session={session} myResponse={myResponse} />
     </>
   );
@@ -211,7 +221,7 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
         accessibilityLabel={lines.count}
         style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: spacing.xs }}
       >
-        <Text variant="numeral">{summary.going}</Text>
+        <Text variant="numeral">{hasMinimum ? summary.going : summary.people}</Text>
         <Text variant="cardTitle" style={{ paddingBottom: spacing.xs }}>
           {summary.max === null ? '' : `/ ${summary.max} `}
           {hasMinimum ? 'confirmed' : 'going'}
@@ -219,8 +229,8 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
       </View>
       {hasMinimum || summary.max !== null ? (
         <ProgressBar
-          value={summary.going}
-          target={summary.max ?? Math.max(summary.min ?? 0, summary.going)}
+          value={hasMinimum ? summary.going : summary.people}
+          target={summary.max ?? Math.max(summary.min ?? 0, hasMinimum ? summary.going : summary.people)}
           minimum={summary.min ?? undefined}
           unit={hasMinimum ? 'confirmed' : 'going'}
           showText={false}
@@ -228,6 +238,9 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
       ) : null}
       <View style={{ gap: spacing.xxs }}>
         {lines.need ? <Text color="textMuted">{lines.need}</Text> : null}
+        {summary.guests > 0 ? (
+          <Text color="textMuted">{`Including ${summary.guests} ${summary.guests === 1 ? 'guest' : 'guests'} (+1)`}</Text>
+        ) : null}
         <Text color="textMuted">
           {hasMinimum ? `Minimum ${summary.min}` : 'No minimum'}
           {summary.max === null ? ', no maximum' : `, maximum ${summary.max}`}
@@ -241,6 +254,7 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
       </InfoRow>
       <Divider />
       <RsvpControl session={session} myResponse={myResponse} now={now} />
+      <MyGuestControl session={session} myResponse={myResponse} now={now} />
     </Card>
   );
 

@@ -54,6 +54,7 @@ function makeSession(id: string, overrides: Partial<TrainingSession> = {}): Trai
     event_notes: null,
     race_tier: null,
     going_count: 7,
+    guest_count: 0,
     status: 'scheduled',
     cancel_reason: null,
     cancellation_reason: null,
@@ -146,7 +147,7 @@ describe('two RSVP changes on different sessions are in flight together', () => 
     const snapshotA = applyRsvpToCache(client, change('a', 'no_response', 'going'));
     applyRsvpToCache(client, change('b', 'no_response', 'going'));
     rollbackRsvpInCache(client, snapshotA);
-    reconcileRsvpInCache(client, { sessionId: 'b', userId: USER }, { response: 'going', going_count: 4, status: 'scheduled' });
+    reconcileRsvpInCache(client, { sessionId: 'b', userId: USER }, { response: 'going', going_count: 4, guest_count: 0, status: 'scheduled' });
     expect(listCount(client, 'b')).toBe(4);
     expect(detailCount(client, 'b')).toBe(4);
     expect(mine(client)).toEqual({ b: 'going' });
@@ -158,8 +159,8 @@ describe('two RSVP changes on different sessions are in flight together', () => 
       applyRsvpToCache(client, change('a', 'no_response', 'going'));
       applyRsvpToCache(client, change('b', 'no_response', 'not_going'));
       const results = {
-        a: { response: 'going', going_count: 9, status: 'scheduled' },
-        b: { response: 'not_going', going_count: 3, status: 'scheduled' },
+        a: { response: 'going', going_count: 9, guest_count: 0, status: 'scheduled' },
+        b: { response: 'not_going', going_count: 3, guest_count: 0, status: 'scheduled' },
       } as const;
       for (const id of order) reconcileRsvpInCache(client, { sessionId: id, userId: USER }, results[id]);
       expect(listCount(client, 'a')).toBe(9);

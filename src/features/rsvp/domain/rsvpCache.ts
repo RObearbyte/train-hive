@@ -181,6 +181,8 @@ export function reconcileRsvpInCache(
   patchSessionEverywhere(queryClient, change.sessionId, (session) => ({
     ...session,
     going_count: result.going_count,
+    // Leaving "going" also removes my +1 on the server.
+    ...(typeof result.guest_count === 'number' ? { guest_count: result.guest_count } : {}),
     status: result.status,
   }));
   setMyResponse(queryClient, change, result.response);

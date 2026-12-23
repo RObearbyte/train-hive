@@ -70,6 +70,8 @@ const PUBLIC_FUNCTIONS: Record<string, 'authenticated' | 'service_role'> = {
   // Personal records (20261205000100).
   confirm_max_effort: 'authenticated',
   set_community_appearance: 'authenticated',
+  set_event_guest: 'authenticated',
+  get_going_list: 'authenticated',
   community_logo_folder: 'authenticated',
   get_max_effort_candidates: 'authenticated',
   get_my_personal_records: 'authenticated',
@@ -352,6 +354,8 @@ describe('QA function privileges', () => {
       ['select public.get_my_personal_records()', []],
       ['select public.set_community_appearance($1, $2)', [communityId, '{}']],
       ['select public.community_logo_folder($1)', ['x']],
+      ['select public.set_event_guest($1, $2)', [communityId, 'x']],
+      ['select public.get_going_list($1)', [communityId]],
     ];
     for (const [sql, params] of calls) {
       await expect(asService((db) => db.query(sql, params)), sql).rejects.toMatchObject(denied);

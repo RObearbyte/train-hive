@@ -44,6 +44,8 @@ describe('export_my_data: content', () => {
       },
       // G3: the victim never called record_app_open and has no inactivity notice.
       account_activity: null,
+      // +1 guests: the victim added none.
+      event_guests: [],
     });
     expect(ex.account).toMatchObject({ user_id: life.victim, is_anonymous: true });
     expect(ex.profile).toMatchObject({ display_name: 'Victor Victim' });
