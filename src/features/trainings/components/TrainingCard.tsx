@@ -2,6 +2,8 @@ import { Pressable, View } from 'react-native';
 
 import { DiscussionChip } from '@/features/eventFeed/components/DiscussionChip';
 import { NeedsAttendanceCue } from '@/features/attendance/components/AttendanceEntryPoint';
+import { TierBadge } from '@/features/races/components/TierBadge';
+import { tierInfo } from '@/features/races/domain/tiers';
 import { RsvpControl } from '@/features/rsvp/components/RsvpControl';
 import type { RsvpResponse, TrainingSession } from '@/lib/database.types';
 import {
@@ -81,7 +83,7 @@ export function TrainingCard({
         accessibilityRole="button"
         accessibilityHint="Opens the event details"
         accessibilityLabel={cardAccessibilityLabel({
-          title: `${kindInfo(session.event_kind).label}: ${session.title}`,
+          title: `${kindInfo(session.event_kind).label}${session.event_kind === 'race' && session.race_tier ? `, ${tierInfo(session.race_tier).label}` : ''}: ${session.title}`,
           when: formatDateTimeRange(session.starts_at, session.ends_at, zone),
           location: session.location_name,
           participation,
@@ -122,10 +124,13 @@ export function TrainingCard({
               {session.location_name}
             </Text>
           </View>
-          <KindChip
-            kind={session.event_kind}
-            subtypeText={subtypeText(session.event_kind, session.event_subtype)}
-          />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+            <KindChip
+              kind={session.event_kind}
+              subtypeText={subtypeText(session.event_kind, session.event_subtype)}
+            />
+            {session.event_kind === 'race' ? <TierBadge tier={session.race_tier} /> : null}
+          </View>
           {course && !compact ? (
             <Text variant="label" color="textMuted">
               {course}

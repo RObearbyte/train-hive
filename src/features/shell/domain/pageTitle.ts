@@ -10,6 +10,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/(creator-code|add-community\/creator-code)$/, 'Creator code'],
   [/^\/(create-community|add-community\/create-community)$/, 'Create a community'],
   [/^\/trainings$/, 'Events'],
+  [/^\/races$/, 'Race calendar'],
   [/^\/trainings\/new$/, 'New event'],
   [/^\/trainings\/[^/]+\/edit$/, 'Edit event'],
   [/^\/trainings\/[^/]+\/attendance$/, 'Attendance'],

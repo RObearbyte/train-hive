@@ -38,6 +38,7 @@ import { useCreateTraining, useUpdateTraining } from '../hooks/useTrainingMutati
 import { DateTimeField } from './DateTimeField';
 import { KindChip } from './KindChip';
 import { SubtypePicker } from './SubtypePicker';
+import { TierPicker } from '@/features/races/components/TierPicker';
 
 const MORE_FIELDS: readonly TrainingFormField[] = [
   'description',
@@ -70,6 +71,7 @@ const FIELD_LABELS: Record<TrainingFormField, string> = {
   elevationGainM: 'Elevation gain, D+ (m)',
   obstacleCount: 'Number of obstacles',
   eventNotes: 'Event notes',
+  raceTier: 'Race tier',
 };
 
 type SaveMutation = UseMutationResult<TrainingSession, AppError, TrainingInput>;
@@ -282,6 +284,21 @@ function TrainingFormView({
               />
             )}
           />
+
+          {visible.has('raceTier') ? (
+            <Controller
+              control={control}
+              name="raceTier"
+              render={({ field, fieldState }) => (
+                <TierPicker
+                  label={FIELD_LABELS.raceTier}
+                  value={field.value}
+                  onChange={field.onChange}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+          ) : null}
 
           <Divider />
           <View style={{ gap: spacing.xs }}>

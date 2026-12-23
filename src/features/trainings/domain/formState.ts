@@ -45,6 +45,7 @@ const COLUMN_TO_FIELD: Readonly<Record<string, TrainingFormField>> = {
   elevation_gain_m: 'elevationGainM',
   obstacle_count: 'obstacleCount',
   event_notes: 'eventNotes',
+  race_tier: 'raceTier',
 };
 
 /** Server rules the client cannot fully check, said in the server's terms. */
@@ -63,6 +64,7 @@ const COLUMN_MESSAGES: Readonly<Record<string, string>> = {
   elevation_gain_m: 'Enter D+ in whole metres, from 0 to 20000.',
   obstacle_count: 'Enter a number of obstacles from 0 to 500. Obstacles apply to OCR only.',
   event_notes: 'Keep the notes to 1000 characters and use some visible text.',
+  race_tier: 'Choose the race tier: A, B or C. Only races have a tier.',
   max_participants:
     'The maximum cannot be lower than the minimum (or 1) or the number already going. A training cannot change it once responses have closed.',
 };
@@ -164,11 +166,12 @@ export function frozenFormFields(
 
 /**
  * Form fields shown for a kind and subtype: the minimum only for a training, the course fields
- * only for running-type subtypes, obstacles for OCR. Everything else is always shown.
+ * only for running-type subtypes, obstacles for OCR, the tier only for a race. Everything else is always shown.
  */
 export function visibleFormFields(kind: EventKind, subtype: string): ReadonlySet<TrainingFormField> {
   const hidden = new Set<TrainingFormField>();
   if (!isTraining(kind)) hidden.add('minParticipants');
+  if (kind !== 'race') hidden.add('raceTier');
   if (!takesCourse(subtype)) {
     hidden.add('distanceKm');
     hidden.add('elevationGainM');

@@ -56,6 +56,7 @@ function makeSession(overrides: Partial<TrainingSession> = {}): TrainingSession 
     elevation_gain_m: null,
     obstacle_count: null,
     event_notes: null,
+    race_tier: null,
     going_count: 4,
     status: 'scheduled',
     cancel_reason: null,
@@ -570,6 +571,7 @@ describe('toTrainingInput', () => {
       elevation_gain_m: null,
       obstacle_count: null,
       event_notes: null,
+      race_tier: null,
     });
   });
 
@@ -596,6 +598,7 @@ describe('toTrainingInput', () => {
         'elevation_gain_m',
         'obstacle_count',
         'event_notes',
+        'race_tier',
       ].sort(),
     );
   });
@@ -641,6 +644,7 @@ describe('toTrainingInput', () => {
       elevation_gain_m: null,
       obstacle_count: null,
       event_notes: null,
+      race_tier: null,
     });
   });
 
@@ -709,6 +713,7 @@ describe('fromSession', () => {
       elevationGainM: '',
       obstacleCount: '',
       eventNotes: '',
+      raceTier: '',
     });
   });
 
@@ -769,6 +774,7 @@ describe('fromSession', () => {
       elevation_gain_m: null,
       obstacle_count: null,
       event_notes: null,
+      race_tier: null,
     });
   });
 

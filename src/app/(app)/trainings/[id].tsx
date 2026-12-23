@@ -13,6 +13,7 @@ import { FEATURES } from '@/features/legal/constants';
 import { Columns } from '@/features/shell/components/Columns';
 import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { WorkoutLogEntry } from '@/features/workoutLogs/components/WorkoutLogEntry';
+import { TierBadge } from '@/features/races/components/TierBadge';
 import { RsvpControl } from '@/features/rsvp/components/RsvpControl';
 import { KindChip } from '@/features/trainings/components/KindChip';
 import { OrganizerActions } from '@/features/trainings/components/OrganizerActions';
@@ -174,10 +175,13 @@ function TrainingDetails({ session, now }: { session: TrainingSession; now: Date
 
   const summaryBlock = (
     <>
-      <KindChip
-        kind={session.event_kind}
-        subtypeText={subtypeText(session.event_kind, session.event_subtype)}
-      />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+        <KindChip
+          kind={session.event_kind}
+          subtypeText={subtypeText(session.event_kind, session.event_subtype)}
+        />
+        {session.event_kind === 'race' ? <TierBadge tier={session.race_tier} /> : null}
+      </View>
 
       {/* Will it happen? */}
       <View style={{ gap: spacing.sm }}>

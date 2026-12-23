@@ -43,6 +43,7 @@ function makeSession(overrides: Partial<TrainingSession> = {}): TrainingSession 
     elevation_gain_m: null,
     obstacle_count: null,
     event_notes: null,
+    race_tier: null,
     going_count: 0,
     status: 'scheduled',
     cancel_reason: null,

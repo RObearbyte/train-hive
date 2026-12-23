@@ -16,6 +16,7 @@ export type EventSession = Omit<Session, 'min_participants'> & {
   elevation_gain_m: number | null;
   obstacle_count: number | null;
   event_notes: string | null;
+  race_tier: 'A' | 'B' | 'C' | null;
 };
 
 /** A default subtype per kind for fixtures. */
@@ -45,6 +46,8 @@ export function eventInput(kind: EventKind, overrides: Record<string, unknown> =
     event_kind: kind,
     event_subtype: FIXTURE_SUBTYPE[kind],
     min_participants: null,
+    // A race needs a tier (20261207000100_race_tiers.sql).
+    ...(kind === 'race' ? { race_tier: 'B' } : {}),
     ...overrides,
   };
 }
@@ -96,6 +99,7 @@ export function eventFormOf(session: EventSession, overrides: Record<string, unk
     elevation_gain_m: session.elevation_gain_m,
     obstacle_count: session.obstacle_count,
     event_notes: session.event_notes,
+    race_tier: session.race_tier ?? null,
     ...overrides,
   };
 }

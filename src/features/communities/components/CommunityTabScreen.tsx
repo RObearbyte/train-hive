@@ -8,6 +8,7 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { QuickInvite } from '@/features/invitations/components/QuickInvite';
 import { FAB_CLEARANCE } from '@/features/invitations/domain/quickInvite';
 import { FEATURES } from '@/features/legal/constants';
+import { RaceCalendarEntry } from '@/features/races/components/RaceCalendarEntry';
 import { LeaveCommunitySection } from '@/features/members/components/LeaveCommunitySection';
 import { MemberDirectory } from '@/features/members/components/MemberDirectory';
 import { splitRoster } from '@/features/members/domain/memberActions';
@@ -93,6 +94,8 @@ export function CommunityTabScreen() {
           </View>
           <Text color="textMuted">{`${countText} · ${zoneCityName(community.timezone)} (${community.timezone}). Event times are shown in this zone.`}</Text>
         </Card>
+
+        <RaceCalendarEntry />
 
         <View style={{ gap: spacing.sm }}>
           <Text variant="heading">Your communities</Text>

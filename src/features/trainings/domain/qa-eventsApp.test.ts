@@ -21,6 +21,7 @@ function stored(overrides: Partial<TrainingSession> = {}): TrainingSession {
     max_participants: 6, going_count: 2, status: 'scheduled', cancel_reason: null, decided_at: null,
     cancelled_at: null, cancelled_by: null, attendance_finalized_at: null, attendance_finalized_by: null,
     distance_km: null, elevation_gain_m: null, obstacle_count: null, event_notes: null,
+    race_tier: overrides.event_kind === 'race' ? 'B' : null,
     created_at: '2026-11-01T00:00:00.000Z', updated_at: '2026-11-01T00:00:00.000Z',
     ...overrides,
   } as TrainingSession;

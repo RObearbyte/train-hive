@@ -6,6 +6,8 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { needsAttendance } from '@/features/attendance/domain/sheet';
 import { QuickInvite } from '@/features/invitations/components/QuickInvite';
 import { FAB_CLEARANCE } from '@/features/invitations/domain/quickInvite';
+import { RaceCalendarEntry } from '@/features/races/components/RaceCalendarEntry';
+import { upcomingRaces } from '@/features/races/domain/calendar';
 import { ScreenHeader } from '@/features/shell/components/ScreenHeader';
 import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { TrainingCard } from '@/features/trainings/components/TrainingCard';
@@ -59,6 +61,7 @@ export default function TrainingsScreen() {
 
   const header = (
     <View style={{ gap: spacing.lg }}>
+      <RaceCalendarEntry count={upcomingRaces(trainings.upcoming, now).length} />
       <View style={{ flexDirection: split ? 'row' : 'column', gap: spacing.lg }}>
         <SegmentedControl
           options={SECTIONS}

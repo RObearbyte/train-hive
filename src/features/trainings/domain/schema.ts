@@ -27,6 +27,8 @@ import {
   wallTimeToUtc,
 } from '@/lib/datetime';
 
+import { isRaceTier } from '@/features/races/domain/tiers';
+
 import { EVENT_KINDS, defaultSubtype, isTraining, takesCourse, takesObstacles } from './events';
 
 /** Length in characters (code points), as Postgres `char_length` counts, not UTF-16 units. */
@@ -67,6 +69,7 @@ export const TRAINING_FORM_FIELDS = [
   'elevationGainM',
   'obstacleCount',
   'eventNotes',
+  'raceTier',
 ] as const;
 
 export type TrainingFormField = (typeof TRAINING_FORM_FIELDS)[number];
@@ -76,6 +79,7 @@ export type TrainingFormField = (typeof TRAINING_FORM_FIELDS)[number];
  * - `date`, `deadlineDate`: `yyyy-MM-dd`; `startTime`, `endTime`, `deadlineTime`: `HH:mm`.
  * - `eventKind` is one of the four kinds (immutable once the event exists).
  * - `distanceKm` accepts a decimal comma; the course fields only count for subtypes that take them.
+ * - `raceTier` is 'A' | 'B' | 'C' for a race (required), '' for every other kind.
  * - `endTime` is on the same day as `date`.
  * - `deadlineDate` + `deadlineTime` both empty = default (2 hours before the start).
  */
@@ -124,6 +128,7 @@ export function emptyTrainingForm(
     elevationGainM: '',
     obstacleCount: '',
     eventNotes: '',
+    raceTier: '',
   };
 }
 
@@ -233,6 +238,7 @@ const formShape = z.object({
   elevationGainM: z.string(),
   obstacleCount: z.string(),
   eventNotes: z.string(),
+  raceTier: z.string(),
 });
 
 function asKind(value: string): EventKind | null {
@@ -264,6 +270,9 @@ export function trainingFormSchema(context: TrainingFormContext) {
     const training = kind === null || isTraining(kind);
     const subtype = values.eventSubtype.trim();
     if (subtype === '') issue('eventSubtype', 'Choose a type.');
+    if (kind === 'race' && !isRaceTier(values.raceTier)) {
+      issue('raceTier', 'Choose the race tier: A, B or C.');
+    }
     // A training whose registration is decided keeps its deadline and limits; a non-training event
     // only loses its deadline once the (stored) deadline has passed. Display rule; the server decides.
     const storedDeadlinePassed =
@@ -502,7 +511,8 @@ export function trainingFormSchema(context: TrainingFormContext) {
  * server applies. `event_kind` and `event_subtype` are always sent
  * (`activity_type` is left out: the server derives it). Only a training sends a
  * minimum; every other kind sends null. Course fields the subtype does not take
- * are sent as null, which also clears a stored value when the subtype changes.
+ * are sent as null, which also clears a stored value when the subtype changes. `race_tier` is the
+ * tier for a race and null for every other kind.
  * Throws RangeError when the values were not validated.
  */
 export function toTrainingInput(
@@ -543,7 +553,8 @@ export function toTrainingInput(
     (lngText !== '' && longitude === null) ||
     (distanceText !== '' && distance === null) ||
     (elevationText !== '' && elevation === null) ||
-    (obstacleText !== '' && obstacles === null)
+    (obstacleText !== '' && obstacles === null) ||
+    (kind === 'race' && !isRaceTier(values.raceTier))
   ) {
     throw new RangeError('toTrainingInput needs validated form values.');
   }
@@ -567,6 +578,7 @@ export function toTrainingInput(
     elevation_gain_m: elevation,
     obstacle_count: obstacles,
     event_notes: optionalText(values.eventNotes),
+    race_tier: kind === 'race' && isRaceTier(values.raceTier) ? values.raceTier : null,
   };
 
   if (kind === 'training') {
@@ -599,6 +611,7 @@ export function fromSession(
     | 'elevation_gain_m'
     | 'obstacle_count'
     | 'event_notes'
+    | 'race_tier'
   >,
 ): TrainingFormValues {
   const start = utcToWallTime(session.starts_at, session.timezone);
@@ -629,6 +642,7 @@ export function fromSession(
     elevationGainM: session.elevation_gain_m === null ? '' : String(session.elevation_gain_m),
     obstacleCount: session.obstacle_count === null ? '' : String(session.obstacle_count),
     eventNotes: session.event_notes ?? '',
+    raceTier: session.race_tier ?? '',
   };
 }
 

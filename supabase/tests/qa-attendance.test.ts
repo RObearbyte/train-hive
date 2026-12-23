@@ -710,7 +710,7 @@ describe('sessions without an end time', () => {
       'finalize_attendance',
       'get_attendance_sheet',
       'lock_session_for_attendance',
-      'update_training',
+      'update_event_core',
     ]);
     const inline = rows.filter((r) => /coalesce\(\s*\w*\.?ends_at\s*,\s*\w*\.?starts_at\s*\)/.test(r.src)).map((r) => r.name);
     expect(inline).toEqual([]);

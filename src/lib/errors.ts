@@ -273,6 +273,7 @@ const FIELD_LABELS: Record<string, string> = {
   display_name: 'name',
   expires_at: 'expiry date',
   expires_in_hours: 'expiry',
+  race_tier: 'race tier',
   max_redemptions: 'maximum uses',
   name: 'name',
   request_id: 'request',

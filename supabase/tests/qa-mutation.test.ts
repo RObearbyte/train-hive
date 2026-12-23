@@ -242,7 +242,7 @@ const MUTANTS: [string, Probe, (probe: Probe) => Promise<boolean>][] = [
     (probe) =>
       withMutatedFunction('public.is_organizer(uuid)', "and m.role = 'organizer'", '', () =>
         withMutatedFunction(
-          'public.create_training(uuid, jsonb)',
+          'private.create_event_core(uuid, jsonb)',
           "and m.role = 'organizer'\n  for no key update;",
           '\n  for no key update;',
           probe,
@@ -271,7 +271,7 @@ const MUTANTS: [string, Probe, (probe: Probe) => Promise<boolean>][] = [
     pendingDecisionCannotBeEscaped,
     (probe) =>
       withMutatedFunction(
-        'public.update_training(uuid, jsonb)',
+        'private.update_event_core(uuid, jsonb)',
         // P1: the open rule is per kind; dropping the deadline part treats a due training as open.
         'v_open := clock_timestamp() < v_session.rsvp_deadline\n            and ',
         'v_open := ',

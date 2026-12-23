@@ -40,7 +40,13 @@ export type ColorToken =
   | 'onHeroMuted'
   | 'heroAccent'
   | 'accentText'
-  | 'track';
+  | 'track'
+  | 'tierA'
+  | 'onTierA'
+  | 'tierB'
+  | 'onTierB'
+  | 'tierC'
+  | 'onTierC';
 
 export type ColorPalette = Record<ColorToken, string>;
 
@@ -74,6 +80,13 @@ export const lightColors: ColorPalette = {
   heroAccent: '#F47735', // Ember Orange on the navy hero
   accentText: '#9A3F0B', // orange as text on light surfaces
   track: '#D3DBE2', // progress bar track
+  // Race tiers: a filled chip / card edge with its own text colour (always shown with the letter).
+  tierA: '#C62828', // red
+  onTierA: '#FFFFFF',
+  tierB: '#F2C14E', // yellow
+  onTierB: '#14263D',
+  tierC: '#8CC8F2', // light blue
+  onTierC: '#14263D',
 };
 
 export const darkColors: ColorPalette = {
@@ -106,4 +119,10 @@ export const darkColors: ColorPalette = {
   heroAccent: '#F47735',
   accentText: '#F47735',
   track: '#2B4561',
+  tierA: '#E35D5B',
+  onTierA: '#0D1A2B',
+  tierB: '#F2C14E',
+  onTierB: '#0D1A2B',
+  tierC: '#8CC8F2',
+  onTierC: '#0D1A2B',
 };

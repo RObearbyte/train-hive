@@ -316,6 +316,8 @@ export type Database = {
           /** P1. OCR subtype only. */
           obstacle_count: number | null;
           event_notes: string | null;
+          /** Races only: A (red), B (yellow), C (light blue). Null for other kinds and for races created before tiers. */
+          race_tier: Database['public']['Enums']['race_tier'] | null;
           cancel_reason: Database['public']['Enums']['cancel_reason'] | null;
           cancellation_reason: string | null;
           decided_at: string | null;
@@ -355,6 +357,7 @@ export type Database = {
           elevation_gain_m?: number | null;
           obstacle_count?: number | null;
           event_notes?: string | null;
+          race_tier?: Database['public']['Enums']['race_tier'] | null;
           cancel_reason?: Database['public']['Enums']['cancel_reason'] | null;
           cancellation_reason?: string | null;
           decided_at?: string | null;
@@ -392,6 +395,7 @@ export type Database = {
           elevation_gain_m?: number | null;
           obstacle_count?: number | null;
           event_notes?: string | null;
+          race_tier?: Database['public']['Enums']['race_tier'] | null;
           cancel_reason?: Database['public']['Enums']['cancel_reason'] | null;
           cancellation_reason?: string | null;
           decided_at?: string | null;
@@ -1597,6 +1601,8 @@ export type Database = {
       session_status: 'scheduled' | 'confirmed' | 'cancelled' | 'completed';
       /** P1: the kind of an event (a row of training_sessions). */
       event_kind: 'training' | 'race' | 'sports_event' | 'social';
+      /** A race's tier: A (main goal), B, C. */
+      race_tier: 'A' | 'B' | 'C';
       cancel_reason: 'insufficient_participation' | 'organizer';
       rsvp_response: 'going' | 'not_going' | 'no_response';
       attendance_status: 'present' | 'absent' | 'unrecorded';
@@ -1650,6 +1656,7 @@ export type MembershipStatus = Enums<'membership_status'>;
 export type SessionStatus = Enums<'session_status'>;
 /** P1: training | race | sports_event | social. "Event" is UI vocabulary for a training_sessions row. */
 export type EventKind = Enums<'event_kind'>;
+export type RaceTier = Enums<'race_tier'>;
 /** P1: a row of the event_subtypes lookup. */
 export type EventSubtype = Tables<'event_subtypes'>;
 /** P1: an event is a training_sessions row (the table keeps its name). */
@@ -2579,6 +2586,11 @@ type EventInputBase = {
   elevation_gain_m?: number | null;
   obstacle_count?: number | null;
   event_notes?: string | null;
+  /**
+   * Races: required on create ('A' | 'B' | 'C'); on update an absent key keeps the stored tier and
+   * a race cannot clear it. Every other kind sends null or leaves it out.
+   */
+  race_tier?: RaceTier | null;
 };
 
 /**

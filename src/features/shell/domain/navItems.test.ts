@@ -18,6 +18,7 @@ describe('activeNavKey', () => {
     ['/trainings/', 'trainings'],
     ['/trainings/new', 'trainings'],
     ['/trainings/5/attendance', 'trainings'],
+    ['/races', 'trainings'],
     ['/communications', 'communications'],
     ['/activity', 'communications'],
     ['/notifications', 'communications'],

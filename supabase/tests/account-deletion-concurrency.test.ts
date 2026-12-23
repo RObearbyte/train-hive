@@ -268,7 +268,7 @@ describe('mutation check', () => {
   it("without create_training's membership lock, a creation in flight leaves a notification for the deleted user", async () => {
     const life = await world();
     const orphan = await withMutatedFunction(
-      'public.create_training(uuid, jsonb)',
+      'private.create_event_core(uuid, jsonb)',
       "and m.role = 'organizer'\n  for no key update;",
       "and m.role = 'organizer';",
       async () => {

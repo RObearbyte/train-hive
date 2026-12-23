@@ -41,6 +41,7 @@ function form(
     startTime: '09:00',
     locationName: 'Herastrau Park',
     ...(kind === 'training' ? { minParticipants: '6' } : {}),
+    ...(kind === 'race' ? { raceTier: 'B' } : {}),
     ...overrides,
   };
 }
@@ -201,6 +202,7 @@ describe('toTrainingInput: the exact p_input per kind', () => {
       elevation_gain_m: 300,
       obstacle_count: 25,
       event_notes: 'Kit check at 08:00',
+      race_tier: 'B',
     });
     expect(input).not.toHaveProperty('activity_type');
   });
@@ -260,6 +262,7 @@ function makeSession(kind: EventKind, overrides: Partial<TrainingSession> = {}):
     rsvp_deadline: '2026-11-14T05:00:00+00:00',
     timezone: ZONE,
     location_name: 'Herastrau Park',
+    race_tier: kind === 'race' ? 'B' : null,
     address: null,
     latitude: null,
     longitude: null,
@@ -547,5 +550,25 @@ describe('server errors land on the new fields', () => {
     expect(serverFieldError({ code: 'validation_failed', field: 'min_participants' }, training)?.field).toBe(
       'minParticipants',
     );
+  });
+});
+
+describe('race tier (20261207000100_race_tiers.sql)', () => {
+  it('a race needs a tier; other kinds have none', () => {
+    expect(errorsOf(form('race', 'trail_running', { raceTier: '' }))).toHaveProperty('raceTier');
+    expect(errorsOf(form('race', 'trail_running', { raceTier: 'D' }))).toHaveProperty('raceTier');
+    expect(errorsOf(form('race', 'trail_running', { raceTier: 'A' }))).toEqual({});
+    expect(errorsOf(form('training', 'running', { raceTier: '' }))).toEqual({});
+  });
+  it('sends the tier for a race and null for every other kind', () => {
+    expect(toTrainingInput(form('race', 'ocr', { raceTier: 'C' }), ZONE).race_tier).toBe('C');
+    expect(toTrainingInput(form('training', 'running', { raceTier: 'A' }), ZONE).race_tier).toBeNull();
+    expect(() => toTrainingInput(form('race', 'ocr', { raceTier: '' }), ZONE)).toThrow(RangeError);
+  });
+  it('prefills the stored tier and shows the field only for races', () => {
+    expect(fromSession(makeSession('race', { race_tier: 'A' })).raceTier).toBe('A');
+    expect(fromSession(makeSession('race', { race_tier: null })).raceTier).toBe('');
+    expect(visibleFormFields('race', 'ocr').has('raceTier')).toBe(true);
+    expect(visibleFormFields('training', 'running').has('raceTier')).toBe(false);
   });
 });

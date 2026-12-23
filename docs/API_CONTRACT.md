@@ -1271,3 +1271,25 @@ LiftRecord  = { weight_kg, session_id, event_title, event_starts_at, achieved_at
 New error codes: `set_not_found`, `validation_failed:lift`, `validation_failed:confirmed` (`validation_failed:reps`, `validation_failed:weight_kg`, `consent_required:workout_logs`, `not_found`, `not_authenticated` already exist). TypeScript (`src/lib/database.types.ts`): functions `get_max_effort_candidates`, `confirm_max_effort`, `get_my_personal_records`; types `LiftKey`, `MaxEffortCandidate`, `MaxEffortCandidates`, `MaxEffortConfirmation`, `RunningBest`, `LongestRun`, `RunningBests`, `LiftRecord`, `PersonalRecords`; `MyDataExport.extensions.personal_records?` and `truncated.lift_max_efforts?` (absent in older files).
 
 Legal: the privacy notice must mention personal records as part of the workout logs before the app ships (`docs/CLAIMS_AUDIT.md` gap E).
+
+# Race tiers and the race calendar (append-only)
+
+Owner request 2026-12-23. Migration `20261207000100_race_tiers.sql`, tests `supabase/tests/race-tiers.test.ts`.
+
+## Table change
+
+`training_sessions.race_tier public.race_tier` (enum `'A' | 'B' | 'C'`), nullable; check `race_tier is null or event_kind = 'race'`. Races created before this migration keep null ("No tier") until an organizer sets one. Colours are app tokens only: A red, B yellow, C light blue (`docs/DESIGN.md`).
+
+## RPCs (same signatures, grants and other rules)
+
+- `create_training(p_community_id, p_input)`: a race needs `p_input.race_tier` = `'A' | 'B' | 'C'`; missing, null or anything else → `validation_failed:race_tier`. Any other kind must send null or leave it out (a letter → `validation_failed:race_tier`). Authorization and every earlier validation run first, so a non-organizer still gets `forbidden`.
+- `update_training(p_session_id, p_input)`: `race_tier` **absent = keep** the stored tier (older app builds never send it, and an old race without a tier stays editable by them); present = replace, with the same rules (a race cannot clear its tier: null → `validation_failed:race_tier`). A refused tier rolls back the whole update.
+- The previous bodies were moved unchanged to `private.create_event_core` / `private.update_event_core` (no API role can execute them); the public functions call them and then set the tier on the row they just wrote, still under its lock. Changing only the tier sends no "updated" notification (the trigger watches time, place, title and status).
+
+## Race calendar (no new call)
+
+Members read races with the existing `training_sessions` select policy: `event_kind = 'race'`, status not `cancelled`, not ended (`coalesce(ends_at, starts_at + 2 h)` in the future), soonest first. The app reuses the community event list it already loads (newest 200 events), so the calendar costs no extra request. The countdown (calendar months, then weeks and days, between dates in the race's time zone) is display-only.
+
+New error code: `validation_failed:race_tier`. TypeScript: `RaceTier`, `training_sessions.race_tier`, `EventInputBase.race_tier`.
+
+**Deploy order:** apply the migration before installing the app build that sends `race_tier` (an older server rejects nothing, but ignores the key; a newer server refuses new races from older builds, which do not send a tier).

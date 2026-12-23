@@ -22,6 +22,7 @@ export function activeNavKey(pathname: string): NavKey | null {
   const first = path.split('/')[1];
   switch (first) {
     case 'trainings':
+    case 'races':
       return 'trainings';
     // Announcements and the notification centre belong to the Communications tab.
     case 'communications':

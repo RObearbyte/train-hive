@@ -22,6 +22,9 @@ Brand: Midnight Navy `#14263D`, Community Teal `#168F88`, Endurance Blue `#3478C
 | heroAccent | #F47735 | #F47735 | orange on the navy hero (motto, highlighted number, lattice) |
 | track | #D3DBE2 | #2B4561 | progress bar track |
 | dangerSoft, successSoft, warningSoft, infoSoft | tinted backgrounds for Banner and status | | |
+| tierA / onTierA | #C62828 / #FFFFFF (5.62) | #E35D5B / #0D1A2B (4.99) | race tier A (red), always with the letter and "A tier" |
+| tierB / onTierB | #F2C14E / #14263D (9.10) | #F2C14E / #0D1A2B (10.43) | race tier B (yellow) |
+| tierC / onTierC | #8CC8F2 / #14263D (8.48) | #8CC8F2 / #0D1A2B (9.72) | race tier C (light blue) |
 
 Other scales: spacing `xxs 2, xs 4, sm 8, md 12, lg 16, xl 24, xxl 32, xxxl 48`; radii `sm 4, md 6, lg 8, xl 12, pill`; `MIN_TOUCH_TARGET = 44`; elevation `none/low/medium`.
 Typography: Barlow (reading text) and Barlow Condensed (headlines, numbers, buttons), bundled with the app (`src/ui/fonts.ts`, SIL Open Font License, nothing fetched from Google at run time). Each weight is its own family (`fonts` in `tokens.ts`): never add `fontWeight` on top. Variants: giant 62/66, numeral 56/60, numeralSm 40/44, display 44/48, title 32/38, heading 22/28 (these in capitals), cardTitle 23/28 capitals, button 19/24 italic capitals, body 16/22, label 15/20, caption 13/18, overline 12/16 tracked capitals. Reading text scales up to 1.6x; large headlines and numbers have lower caps (`maxFontScale`).
@@ -108,6 +111,13 @@ Web only; Android and iOS keep the phone layout. Rules live in `src/features/she
 - From 900 px: sidebar instead of the bottom tabs. Welcome becomes two halves (navy brand block left, choices right).
 - Column width: 1100 px for statistics and the attendance sheet, 960 px for Home, Events and event details, 720 px for lists, forms and settings.
 - From 1100 px (`SPLIT_BREAKPOINT`): Home shows the next event beside attendance, later events and announcements; Events shows cards in two columns with both filters on one line; event details put the answer, the place and organizer actions beside the description, discussion and participants.
+
+## Race tiers and the race calendar
+
+- `TierBadge` (`src/features/races/components`): a filled chip "A tier" (cards, event details) or a 56 px block with the big letter and "TIER" (calendar). Never colour alone: the letter and the word are always there; spoken as "A tier, Main goal race". A race without a tier shows an outlined "No tier".
+- `TierPicker`: three chips in the race form (required for races), each with its colour disc and letter, name and one-line meaning; the selected one has a check.
+- Race calendar (`/races`, from the Events tab and the Community tab, every member): tier legend, then upcoming races grouped by month (race time zone). Each card: tier block, title, date and time (orange `accentText`), place, type and course ("Trail running · 52 km · D+ 2,600 m"), a coloured left edge in the tier colour, and three countdown tiles (months, weeks, days); on the day itself one orange "Race day" bar. Wide web: the 720 px reading column.
+- Contrast: `onTierX` on `tierX` checked in both themes by `src/features/races/domain/races.test.ts` (>= 4.5:1).
 
 ## Brand assets
 
