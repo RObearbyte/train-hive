@@ -92,6 +92,11 @@ export function buildPrivacyNotice(
                       'The text of announcements that organizers publish to their community, so members can read them. Basis: contract.',
                   },
               {
+                label: 'Community name, logo and colour',
+                value:
+                  "Organizers set their community's name, time zone, logo and accent colour. The logo is an image file kept in a private storage area that only the community's active members can open, and every member sees it in the app. Organizers should not use a logo that shows people. Basis: contract. Replacing or removing the logo deletes the old file. When a community is deleted, nobody can open its logo any more; the file itself is removed from storage by the operator.",
+              },
+              {
                 label: 'Push notification token, notification settings and in-app notifications',
                 value:
                   'To deliver reminders and updates. Push messages need your consent (and the permission of your phone). In-app notifications are part of the service. Basis: consent for push, contract for in-app notifications.',

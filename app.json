@@ -53,7 +53,15 @@
       "expo-localization",
       "@react-native-community/datetimepicker",
       "expo-sharing",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TrainHive opens your photos only when an organizer picks a community logo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

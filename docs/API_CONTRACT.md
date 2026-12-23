@@ -1293,3 +1293,37 @@ Members read races with the existing `training_sessions` select policy: `event_k
 New error code: `validation_failed:race_tier`. TypeScript: `RaceTier`, `training_sessions.race_tier`, `EventInputBase.race_tier`.
 
 **Deploy order:** apply the migration before installing the app build that sends `race_tier` (an older server rejects nothing, but ignores the key; a newer server refuses new races from older builds, which do not send a tier).
+
+# Community logo and accent colour (append-only)
+
+Owner request 2026-12-23. Migration `20261208000100_community_appearance.sql`, tests `supabase/tests/community-appearance.test.ts` (the test shim gains a minimal `storage` schema: `buckets`, `objects` with RLS, `foldername`, `filename`).
+
+## Table change
+
+`communities.accent text` (null = default teal; else one of `teal`, `blue`, `green`, `purple`, `magenta`, `navy`, check constraint) and `communities.logo_path text` (null, or `<community_id>/<uuid>.<png|jpg|webp>` under the row's own id, check constraint). Readable wherever `communities` is (RLS, the `community:communities(*)` embed); not in `list_my_communities()`. Changing them does **not** bump `updated_at` (the settings form's `stale_data` check is unaffected).
+
+## Storage
+
+Bucket `community-logos`: private, 1 MiB, `image/png`, `image/jpeg`, `image/webp`. Policies on `storage.objects` for that bucket (the Storage API runs them as the caller):
+
+| Action | Who |
+|---|---|
+| select (download, signed URL) | active members of the community in the first folder |
+| insert (upload) | active organizers of that community, name exactly `<community_id>/<uuid>.<png|jpg|webp>` |
+| delete | active organizers of that community |
+| update (overwrite / move) | nobody: every new logo gets a new name |
+
+`public.community_logo_folder(name text) → uuid` (authenticated; pure parsing, null for any other name) is what the policies use.
+
+## RPC
+
+`set_community_appearance(p_community_id uuid, p_input jsonb) → jsonb` `{ community: communities row, previous_logo_path: text | null }`
+- `p_input` keys: `accent`, `logo_path`; absent = keep, null = clear. `logo_path` must have the pattern, be in this community's folder and exist in the bucket (upload first, then call).
+- `previous_logo_path` is the replaced or removed file (null when the logo did not change); the app deletes it through the Storage API.
+- Errors in order: `not_authenticated`, `forbidden` (not an active organizer, unknown community; re-checked after locking the community row and the caller's membership), `validation_failed:input`, `validation_failed:accent`, `validation_failed:logo_path`.
+
+## Known limit
+
+SQL cannot delete Storage files on hosted Supabase. When a community is deleted (its last member deletes their account), its `communities` row goes, no member can read the logo any more, but the file stays in the bucket until the operator removes it. Find leftovers in the SQL editor with `select name from storage.objects o where bucket_id = 'community-logos' and not exists (select 1 from public.communities c where c.logo_path = o.name);` and delete them in the dashboard (Storage, community-logos). The same query finds files left by an upload that was never saved (the app deletes those itself when it can).
+
+New error codes: `validation_failed:accent`, `validation_failed:logo_path`. TypeScript: `communities.accent`, `communities.logo_path`, `CommunityAppearanceInput`, `SetCommunityAppearanceResult`.

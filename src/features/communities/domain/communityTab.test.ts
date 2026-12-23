@@ -19,7 +19,7 @@ describe('organizer controls', () => {
   it('organizers get every shortcut, to routes that exist', () => {
     expect(communityTabSections(true).management).toBe(true);
     expect(managementLinks(true).map((l) => l.href)).toEqual([
-      '/invitations', '/community-settings', '/announcements/new', '/announcements', '/members', '/statistics',
+      '/invitations', '/community-settings', '/community-appearance', '/announcements/new', '/announcements', '/members', '/statistics',
     ]);
   });
 });

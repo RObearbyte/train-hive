@@ -20,7 +20,7 @@ export function communityTabSections(isOrganizer: boolean): CommunityTabSections
 }
 
 export type ManagementLink = {
-  key: 'invite' | 'settings' | 'new-announcement' | 'announcements' | 'members' | 'statistics';
+  key: 'invite' | 'settings' | 'appearance' | 'new-announcement' | 'announcements' | 'members' | 'statistics';
   title: string;
   subtitle: string;
   href: string;
@@ -30,6 +30,7 @@ export type ManagementLink = {
 export const MANAGEMENT_LINKS: readonly ManagementLink[] = [
   { key: 'invite', title: 'Invite members', subtitle: 'Invitation codes: create, share and revoke', href: '/invitations' },
   { key: 'settings', title: 'Community settings', subtitle: 'Change the name and time zone', href: '/community-settings' },
+  { key: 'appearance', title: 'Logo and colour', subtitle: 'The logo and accent colour every member sees', href: '/community-appearance' },
   { key: 'new-announcement', title: 'New announcement', subtitle: 'Write to every member', href: '/announcements/new' },
   { key: 'announcements', title: 'All announcements', subtitle: 'Edit, schedule or cancel', href: '/announcements' },
   { key: 'members', title: 'Manage members', subtitle: 'Former members and the full roster', href: '/members' },

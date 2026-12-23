@@ -37,6 +37,7 @@ export function activeNavKey(pathname: string): NavKey | null {
     case 'members':
     case 'invitations':
     case 'community-settings':
+    case 'community-appearance':
     case 'add-community':
       return 'community';
     case 'profile':

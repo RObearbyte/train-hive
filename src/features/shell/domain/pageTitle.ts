@@ -27,6 +27,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/community$/, 'Community'],
   [/^\/invitations$/, 'Invitations'],
   [/^\/community-settings$/, 'Community settings'],
+  [/^\/community-appearance$/, 'Logo and colour'],
   [/^\/members$/, 'Members'],
   [/^\/attendance-history$/, 'Attendance history'],
   [/^\/privacy$/, 'Privacy'],

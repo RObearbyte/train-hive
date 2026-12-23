@@ -30,6 +30,7 @@ describe('activeNavKey', () => {
     ['/members', 'community'],
     ['/privacy', 'profile'],
     ['/community-settings', 'community'],
+    ['/community-appearance', 'community'],
     ['/community', 'community'],
     ['/attendance-history', 'profile'],
     ['/add-community/join-code', 'community'],

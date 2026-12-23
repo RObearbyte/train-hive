@@ -30,7 +30,7 @@ export const TERMS_VERSION = '2';
 export const PRIVACY_VERSION = '2';
 
 /** When the bundled texts were last changed (shown in the documents). */
-export const LEGAL_LAST_UPDATED = '2026-12-04';
+export const LEGAL_LAST_UPDATED = '2026-12-23';
 
 /** The combined string the server stores for `terms_privacy`: `terms:<v>|privacy:<v>`. */
 export const BUNDLED_TERMS_PRIVACY_VERSION = `terms:${TERMS_VERSION}|privacy:${PRIVACY_VERSION}`;

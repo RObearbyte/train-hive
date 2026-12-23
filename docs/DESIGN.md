@@ -126,3 +126,9 @@ Web only; Android and iOS keep the phone layout. Rules live in `src/features/she
 ## Not yet verified
 
 The new design was checked in a browser against a local stand-in backend (light and dark, 360 px and wide), not on an Android or iOS device: fonts, status bar over the hero, icon and splash, large text and screen readers need a device check with a new build.
+
+## Community logo and accent colour
+
+- `AccentProvider` (`src/ui/theme`) wraps the signed-in area with the active community's `accent`; `useTheme()` then returns a palette whose `primary`, `onPrimary`, `primarySoft` and `onPrimarySoft` come from the preset (`src/ui/theme/accents.ts`: teal default, blue, green, purple, magenta, navy). Everything else (status colours other than those derived from primary, race tiers, the navy hero, Ember Orange) stays. `accents.test.ts` checks, per preset and theme: onPrimary on primary and onPrimarySoft on primarySoft >= 4.5, primary on page and cards >= 4.5, primary against the progress track >= 3, every status label >= 4.5.
+- `CommunityLogo` (`src/features/communityAppearance`): rounded square (radius 22% of the size) with the image (`expo-image`, `cover`), or the community's initials while there is none; 40 px on the Home hero beside the community name (white placeholder on navy), 56 px on the Community tab card, 96 px on the settings screen.
+- "Logo and colour" (`/community-appearance`, organizers, Community tab shortcuts): logo preview with Choose / Remove, the six colours as radio chips (disc + name, check on the selected one), a live preview (primary and secondary button, progress bar) rendered with the chosen accent, then Save. Wide web: the 720 px reading column.

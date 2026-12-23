@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Stack } from 'expo-router';
 import { View } from 'react-native';
 
@@ -11,7 +12,8 @@ import { ContentColumn } from '@/features/shell/components/ContentColumn';
 import { WebSidebar } from '@/features/shell/components/WebSidebar';
 import { useLayout } from '@/features/shell/hooks/useLayout';
 import { useTrainingsRealtime } from '@/features/trainings/hooks/useTrainingsRealtime';
-import { useTheme } from '@/ui';
+import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembership';
+import { AccentProvider, useTheme } from '@/ui';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
@@ -47,6 +49,12 @@ function AppShell() {
   );
 }
 
+/** The active community's accent colour (organizers pick it) for every screen of the signed-in area. */
+function CommunityAccent({ children }: { children: ReactNode }) {
+  const { community } = useCurrentMembership();
+  return <AccentProvider accent={community?.accent ?? null}>{children}</AccentProvider>;
+}
+
 /** Reports app opens (inactivity retention) for the whole signed-in area; renders nothing. */
 function AppOpenRecorder() {
   useRecordAppOpen();
@@ -60,7 +68,9 @@ export default function AppLayout() {
       <AppOpenRecorder />
       {/* Members from before the consent ledger (or after a new version) accept the current terms first. */}
       <ConsentGate>
-        <AppShell />
+        <CommunityAccent>
+          <AppShell />
+        </CommunityAccent>
       </ConsentGate>
     </PushProvider>
   );

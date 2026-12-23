@@ -8,6 +8,7 @@ import { useCurrentMembership } from '@/features/community/hooks/useCurrentMembe
 import { QuickInvite } from '@/features/invitations/components/QuickInvite';
 import { FAB_CLEARANCE } from '@/features/invitations/domain/quickInvite';
 import { FEATURES } from '@/features/legal/constants';
+import { CommunityLogo } from '@/features/communityAppearance/components/CommunityLogo';
 import { RaceCalendarEntry } from '@/features/races/components/RaceCalendarEntry';
 import { LeaveCommunitySection } from '@/features/members/components/LeaveCommunitySection';
 import { MemberDirectory } from '@/features/members/components/MemberDirectory';
@@ -87,6 +88,7 @@ export function CommunityTabScreen() {
 
         <Card style={{ gap: spacing.sm }} testID="community-summary">
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <CommunityLogo name={community.name} logoPath={community.logo_path} size={56} />
             <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
               {community.name}
             </Text>
@@ -171,6 +173,7 @@ export function CommunityTabScreen() {
 const LINK_ICONS = {
   invite: 'plus',
   settings: 'edit',
+  appearance: 'flag',
   'new-announcement': 'megaphone',
   announcements: 'bell',
   members: 'person',

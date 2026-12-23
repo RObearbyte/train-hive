@@ -39,6 +39,10 @@ export type Database = {
            * parses `create table`.
            */
           updated_at?: string;
+          /** Accent preset (teal | blue | green | purple | magenta | navy); null = teal. Set by set_community_appearance. */
+          accent?: string | null;
+          /** Logo object name in the private bucket community-logos (`<community_id>/<uuid>.<png|jpg|webp>`); null = none. */
+          logo_path?: string | null;
         };
         Insert: {
           id?: string;
@@ -1113,6 +1117,11 @@ export type Database = {
         /** C3: pass the row's updated_at as p_expected_updated_at to get stale_data instead of overwriting a newer save. */
         Args: { p_community_id: string; p_name: string; p_timezone: string; p_expected_updated_at?: string | null };
         Returns: Database['public']['Tables']['communities']['Row'];
+      };
+      /** Organizers only. Returns a `SetCommunityAppearanceResult`. Raises `forbidden`, `validation_failed:accent|logo_path|input`. */
+      set_community_appearance: {
+        Args: { p_community_id: string; p_input: Json };
+        Returns: Json;
       };
       /** Returns `MyCommunity[]`: the caller's active memberships, oldest first. */
       list_my_communities: {
@@ -2242,6 +2251,15 @@ export type MyCommunity = {
   timezone: string;
   role: MembershipRole;
   joined_at: string;
+};
+
+/** `p_input` of `set_community_appearance`: absent key = keep, null = clear. */
+export type CommunityAppearanceInput = { accent?: string | null; logo_path?: string | null };
+
+/** Result of `set_community_appearance`. `previous_logo_path` is set when the logo changed (the app deletes that file). */
+export type SetCommunityAppearanceResult = {
+  community: Community;
+  previous_logo_path: string | null;
 };
 
 /** Result of `set_rsvp`. */

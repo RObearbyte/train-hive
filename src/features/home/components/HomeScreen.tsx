@@ -17,6 +17,7 @@ import { announcementHref, announcementsListHref } from '@/features/notification
 import { unreadAnnouncements } from '@/features/notifications/domain/unread';
 import { useActivity } from '@/features/notifications/hooks/useActivity';
 import { Columns } from '@/features/shell/components/Columns';
+import { CommunityLogo } from '@/features/communityAppearance/components/CommunityLogo';
 import { ScreenHeader } from '@/features/shell/components/ScreenHeader';
 import { useSplitLayout } from '@/features/shell/hooks/useLayout';
 import { TrainingCard } from '@/features/trainings/components/TrainingCard';
@@ -250,7 +251,14 @@ export function HomeScreen() {
           <ScreenHeader
             heading={
               <View style={{ gap: spacing.xxs }}>
-                <CommunityTitle />
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+                  {community ? (
+                    <CommunityLogo name={community.name} logoPath={community.logo_path} size={40} onHero />
+                  ) : null}
+                  <View style={{ flex: 1 }}>
+                    <CommunityTitle />
+                  </View>
+                </View>
                 {profile ? (
                   <Text variant="display" color="onHero" numberOfLines={3}>
                     {`Let's go,\n${profile.display_name}`}

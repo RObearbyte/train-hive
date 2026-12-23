@@ -312,6 +312,7 @@ describe('QA contract: RPCs called by the app', () => {
         'preview_creator_code',
         'create_community_with_code',
         'update_community',
+        'set_community_appearance',
         'record_consent',
         'withdraw_consent',
         'unregister_push_token',
